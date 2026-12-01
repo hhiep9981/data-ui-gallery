@@ -574,7 +574,7 @@ A dialog for one component, from top to bottom:
    | | data labels (last / max-min / all), plus a label fill line below it: none / series / accent / up-down / soft; text colour is always picked for contrast | line or bar series (not the waterfall, which has its own) |
    | | legend (top / bottom / hidden) | two or more named series |
    | | grid (none / horizontal / both; ticking it picks the choice that visibly changes the chart), reference line (value, label; added to the chart's own marks) | a value axis |
-   | | Y from 0 | the Y axis does not already start at 0 |
+   | | value-axis range: min and max on one line; an empty side stays automatic, a reversed range is flagged and ignored; X on horizontal bars, the left axis on dual-axis charts | a value axis |
    | | sort descending | one editable bar series |
    | | zoom + pan | 24 or more points, or a time axis |
    | **This chart only** | `SPECIAL[id]`, 0–2 items, e.g. C01 comparison marker, C09 100% stacked, C04–C07 "compare with", C25 MA windows, C37 bin width, T01 open level, T03 default window, focus item | defined for that card |

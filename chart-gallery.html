@@ -7,7 +7,7 @@
 <script>try { const d = document.documentElement; d.dataset.theme = localStorage.getItem('dug-theme') || 'light'; d.dataset.palette = localStorage.getItem('dug-palette') || 'teal'; d.dataset.font = localStorage.getItem('dug-font') || 'bvp'; } catch { /* storage blocked: defaults */ }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Spectral:wght@500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/6.1.0/echarts.min.js"></script>
+<script src="vendor/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <style>
 /* Tokens: see DESIGN-SPEC.md §2 */
@@ -132,6 +132,9 @@ h1{font:500 40px/1.05 var(--font-display);letter-spacing:-.02em;margin:6px 0 8px
 .st-opts h3{font:500 11px var(--font-ui);color:var(--ink-3);margin:0;padding:4px 0}.st-opts h3:not(:first-child){margin-top:12px;border-top:1px solid var(--line-strong);padding-top:12px}
 .st-opts .op{display:flex;align-items:center;gap:8px;height:30px}
 .st-opts .op.sub{padding-left:21px}
+.st-opts .op .rng{display:flex;gap:4px;width:128px;flex:none}
+.st-opts .op .rng input:not([type=checkbox]){width:62px}
+.st-opts .op input[aria-invalid="true"]{border-color:var(--down)}
 .st-opts .op label{display:flex;gap:8px;align-items:center;flex:1;min-width:0;font-size:12px;color:var(--ink-2);cursor:pointer}
 .st-opts .op label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-opts .op input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none}
@@ -2299,7 +2302,7 @@ const PREVIEW_OPTS = [
   ['legend', 'Chú giải', 'Legend', [['top', 'Trên', 'Top'], ['bottom', 'Dưới', 'Bottom'], ['none', 'Ẩn', 'Hidden']], c => c.multi],
   ['grid', 'Đường lưới', 'Grid lines', [['none', 'Không', 'None'], ['h', 'Ngang', 'Horizontal'], ['hv', 'Ngang + dọc', 'Both']], c => c.valueAxis],
   ['refline', 'Đường mốc', 'Reference line', 'text', c => c.valueAxis, ['giá trị, nhãn', 'value, label']],
-  ['zero', 'Trục Y từ 0', 'Y axis from 0', null, c => c.canZero],
+  ['yrange', 'Khoảng trục Y', 'Y-axis range', 'range', c => c.valueAxis],
   ['sort', 'Sắp xếp giảm dần', 'Sort descending', null, c => c.canSort],
   ['zoom', 'Zoom (Ctrl + cuộn)', 'Zoom (Ctrl + wheel)', null, c => c.long]];
 const COMMON_OPTS = [
@@ -2354,12 +2357,12 @@ function capsOf(o) {
     valueAxis: axes && [...xs, ...ys].some(a => (a.type || 'value') === 'value'),
     lineBar: axes && ST.id !== 'C23' && series.some(s => ['line', 'bar'].includes(s.type)), // the waterfall carries its own signed labels
     multi: axes && new Set(series.map(s => s.name).filter(Boolean)).size > 1,
-    canZero: !!y0 && (y0.type || 'value') === 'value' && y0.scale === true,
+    horiz: y0?.type === 'category', // the value axis is then X
     canSort: ST.live && series.length === 1 && series[0].type === 'bar',
     long: axes && !!x0 && (x0.type === 'time' || (x0.data?.length || 0) >= 24) };
 }
 function optGroups(id) {
-  const caps = capsOf(ST.base?.()), preview = PREVIEW_OPTS.filter(d => d[4](caps));
+  const caps = capsOf(ST.base?.()), preview = PREVIEW_OPTS.filter(d => d[4](caps)).map(d => d[0] === 'yrange' && caps.horiz ? [d[0], 'Khoảng trục X', 'X-axis range', ...d.slice(3)] : d);
   // without axes the preview group is empty, so the title moves to the shared group
   const common = caps.axes ? COMMON_OPTS : [['title', 'Tiêu đề', 'Title', 'text'], ...COMMON_OPTS];
   return [['Hiện ngay trên xem trước', 'Applied to the preview', preview], ['Riêng mẫu này', 'This chart only', SPECIAL[id] || []], ['Chung', 'General', common]].filter(g => g[2].length);
@@ -2437,6 +2440,12 @@ function placeLabels(o, mode, tone, d) {
   const room = Math.ceil(ends || (horiz && outside) ? widest * 6.2 + 22 : outside ? widest * 3.1 + 8 : 0);
   if (room && b.grid) { const wider = g => ({ ...g, right: typeof g.right === 'string' ? g.right : Math.max(g.right ?? 16, room) }); b.grid = Array.isArray(b.grid) ? b.grid.map(wider) : wider(b.grid); }
 }
+// typed axis range: either side may stay empty (automatic); a reversed range is ignored
+function axisRange(v) {
+  const min = numOf(v.yrange), max = numOf(v.yrange_max), bad = min !== null && max !== null && min >= max;
+  return bad ? { min: null, max: null, bad } : { min, max, bad };
+}
+console.assert(axisRange({ yrange: '2,5', yrange_max: '' }).min === 2.5 && axisRange({ yrange: '5', yrange_max: '1' }).bad, 'axisRange self-check failed');
 function studioOption() {
   const o = ST.base(), caps = capsOf(o), fit = Object.fromEntries(PREVIEW_OPTS.map(d => [d[0], d[4](caps) && ST.on[d[0]]]));
   if (ST.live) applyTable(o, fit.sort ? { ...ST.table, rows: [...ST.table.rows].sort((a, b) => (numOf(b[1]) ?? -Infinity) - (numOf(a[1]) ?? -Infinity)) } : ST.table);
@@ -2447,8 +2456,9 @@ function studioOption() {
   if (on.xname && v.xname && x0) { Object.assign(x0, { name: v.xname, nameLocation: 'middle', nameGap: 26, nameTextStyle: nameStyle }); if (g) g.bottom = (g.bottom || 24) + 18; }
   if (on.yname && v.yname && y0) { Object.assign(y0, { name: v.yname, nameLocation: 'end', nameGap: 10, nameTextStyle: { ...nameStyle, align: 'left' } }); if (g) g.top = (g.top || 16) + 16; }
   if (on.grid) { arr(b.yAxis).forEach(a => a && (a.splitLine = { show: v.grid !== 'none', lineStyle: { color: css('--grid') } })); arr(b.xAxis).forEach(a => a && (a.splitLine = { show: v.grid === 'hv', lineStyle: { color: css('--grid') } })); }
-  if (on.zero) arr(b.yAxis).slice(0, 1).forEach(a => { a.scale = false; a.min = 0; });
   if (on.labels) placeLabels(o, v.labels || 'last', v.lcolor || 'auto', d);
+  if (on.yrange) { const a = arr(caps.horiz ? b.xAxis : b.yAxis)[0], { min, max } = axisRange(v); // after the labels: a typed range wins over their headroom
+    if (a && min !== null) a.min = min; if (a && max !== null) a.max = max; }
   if (on.legend) b.legend = v.legend === 'none' ? { show: false } : { ...legendTop(), top: v.legend === 'bottom' ? 'auto' : 0, bottom: v.legend === 'bottom' ? 0 : 'auto' };
   if (on.decimals) b.tooltip = { ...(b.tooltip || base().tooltip), valueFormatter: x => fmtNum(x, d) + (on.unit && v.unit ? ' ' + v.unit : '') };
   if (on.zoom) { b.dataZoom = [{ type: 'inside', zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, preventDefaultMouseMove: false }, { type: 'slider', height: 18, bottom: 4, borderColor: css('--line'), fillerColor: css('--accent-wash'), textStyle: { color: css('--ink-3'), fontSize: 10 } }]; if (g) g.bottom = (g.bottom || 24) + 30; }
@@ -2460,6 +2470,7 @@ function studioOption() {
 function stRender() {
   if (ST.base && !$('#st-chart').classList.contains('card-view')) $('#st-chart').style.height = '320px';
   ST.extra.forEach(x => x.chart.setOption(safeLabels(x.opt()), true)); kpiSync();
+  document.querySelectorAll('#st-opts .rng input').forEach(x => x.setAttribute('aria-invalid', axisRange(ST.val).bad));
   if (ST.base) { try { ST.chart.setOption(studioOption(), true); } catch (e) { console.error('studio', e); $('#st-note').textContent = String(e.message || e); } }
   stPrompt();
 }
@@ -2492,7 +2503,8 @@ function stShowData() {
 function stOpts() {
   const vi = P.lang === 'vi';
   const row = ([k, lv, le, kind, , hint]) => { const sub = k === 'lcolor', on = sub || !!ST.on[k], label = vi ? lv : le, val = ST.val[k] ?? '';
-    const ctl = !on || !kind ? '' : Array.isArray(kind) ? `<select data-v="${k}" aria-label="${esc(label)}">${kind.map(([cv, a, b]) => `<option value="${esc(cv)}"${cv === val ? ' selected' : ''}>${esc(vi ? a : b)}</option>`).join('')}</select>`
+    const num = (key, ph) => `<input data-v="${key}" inputmode="decimal" value="${esc(ST.val[key] ?? '')}" placeholder="${ph}" aria-label="${esc(label)} ${ph}">`;
+    const ctl = !on || !kind ? '' : kind === 'range' ? `<span class="rng">${num(k, 'min')}${num(k + '_max', 'max')}</span>` : Array.isArray(kind) ? `<select data-v="${k}" aria-label="${esc(label)}">${kind.map(([cv, a, b]) => `<option value="${esc(cv)}"${cv === val ? ' selected' : ''}>${esc(vi ? a : b)}</option>`).join('')}</select>`
       : `<input data-v="${k}" type="${kind}" value="${esc(val)}" aria-label="${esc(label)}" placeholder="${esc(hint ? hint[vi ? 0 : 1] : '')}"${kind === 'number' ? ' min="0"' : ''}>`;
     return sub ? `<div class="op sub"><label title="${esc(label)}"><span>${esc(label)}</span></label>${ctl}</div>`
       : `<div class="op"><label title="${esc(label)}"><input type="checkbox" data-k="${k}"${on ? ' checked' : ''}><span>${esc(label)}</span></label>${ctl}</div>`; };
@@ -2508,6 +2520,7 @@ function chosenLines(vi, toks) {
     if (k === 'palette') { const pair = ks => ks.map(x => `${toks.light[x]}/${toks.dark[x]}`).join(' ');
       return `${vi ? 'Màu (sáng/tối)' : 'Colours (light/dark)'}: ${[['nền', 'background', ['--surface']], ['chữ', 'text', ['--ink']], ['nhấn', 'accent', ['--accent']], ['tăng', 'up', ['--up']], ['giảm', 'down', ['--down']], ['lưới', 'grid', ['--grid']], ['series', 'series', ['--c2', '--c3', '--c4']]].map(([a, b, ks]) => `${vi ? a : b} ${pair(ks)}`).join('; ')}`; }
     const label = vi ? lv : le; if (!kind) return label;
+    if (kind === 'range') { const { min, max } = axisRange(ST.val), auto = vi ? 'tự động' : 'auto'; return min === null && max === null ? null : `${label}: ${vi ? 'từ' : 'from'} ${min ?? auto} ${vi ? 'đến' : 'to'} ${max ?? auto}`; }
     if (Array.isArray(kind)) { const c = kind.find(x => x[0] === ST.val[k]) || kind[0]; return `${label}: ${vi ? c[1] : c[2]}`; }
     const v = String(ST.val[k] ?? '').trim(); return v ? `${label}: ${kind === 'text' ? `"${v}"` : v}` : null; }).filter(Boolean);
 }
