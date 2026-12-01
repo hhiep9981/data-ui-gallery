@@ -367,7 +367,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-
     </article>
 
     <article class="card" data-id="C04" data-f="kpi trend">
-      <div class="card-hd"><span class="id">C04</span><div><h3>Sparkline · đường</h3><p>Dùng trong hàng của danh sách / bảng theo dõi. Không gắn vào thẻ số liệu (xem K01).</p></div><span class="tag">A</span></div>
+      <div class="card-hd"><span class="id">C04</span><div><h3>Thẻ chỉ số + sparkline đường</h3><p>Tên, mô tả, kỳ, giá trị mới nhất, thay đổi so với kỳ trước; sparkline đường ở đáy thẻ, điểm cuối nhấn. Dùng cho lưới theo dõi chỉ số.</p></div><span class="tag">A</span></div>
       <div class="body">
         <div class="kpi-top"><div><div class="kpi-title">CPI inflation</div><div class="kpi-sub">Headline, year on year</div></div><span class="date">Oct 2026</span></div>
         <div class="kpi-row"><div class="kpi-val">4.1<span class="unit">%</span></div><div class="delta up">▲ +0.36 pp<small>vs previous month</small></div></div>
@@ -377,7 +377,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-
     </article>
 
     <article class="card" data-id="C05" data-f="kpi compare">
-      <div class="card-hd"><span class="id">C05</span><div><h3>Sparkline · cột</h3><p>Cột trung tính, cột cuối mang màu nhấn. Chỉ dùng trong hàng danh sách.</p></div><span class="tag">A</span></div>
+      <div class="card-hd"><span class="id">C05</span><div><h3>Thẻ chỉ số + sparkline cột</h3><p>Như thẻ đường, phần đáy là cột: cột nhạt, cột cuối mang màu nhấn.</p></div><span class="tag">A</span></div>
       <div class="body">
         <div class="kpi-top"><div><div class="kpi-title">Core CPI</div><div class="kpi-sub">Excluding food &amp; energy</div></div><span class="date">Oct 2026</span></div>
         <div class="kpi-row"><div class="kpi-val">2.9<span class="unit">%</span></div><div class="delta up">▲ +0.3 pp<small>vs previous month</small></div></div>
@@ -387,7 +387,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-
     </article>
 
     <article class="card" data-id="C06" data-f="kpi compare">
-      <div class="card-hd"><span class="id">C06</span><div><h3>Sparkline · cột âm dương</h3><p>Dòng chảy có thể âm: xanh lá ↑ / cam đất ↓. Chỉ dùng trong hàng danh sách.</p></div><span class="tag">A</span></div>
+      <div class="card-hd"><span class="id">C06</span><div><h3>Thẻ chỉ số + sparkline cột âm dương</h3><p>Dòng chảy có thể âm: cột dương màu tăng, cột âm màu giảm.</p></div><span class="tag">A</span></div>
       <div class="body">
         <div class="kpi-top"><div><div class="kpi-title">Jobs added</div><div class="kpi-sub">Non-farm payrolls, per month</div></div><span class="date">Oct 2026</span></div>
         <div class="kpi-row"><div class="kpi-val">+165<span class="unit">k</span></div><div class="delta up">▲ +0.56%<small>year on year</small></div></div>
@@ -397,7 +397,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-
     </article>
 
     <article class="card" data-id="C07" data-f="kpi trend">
-      <div class="card-hd"><span class="id">C07</span><div><h3>Sparkline · miền tách quanh 0</h3><p>Dao động quanh mốc: trên 0 xanh lá, dưới 0 cam đất. Chỉ dùng trong hàng danh sách.</p></div><span class="tag">A</span></div>
+      <div class="card-hd"><span class="id">C07</span><div><h3>Thẻ chỉ số + sparkline miền tách quanh 0</h3><p>Dao động quanh mốc 0: phần trên tô màu tăng, phần dưới tô màu giảm, đường trung tính đè lên.</p></div><span class="tag">A</span></div>
       <div class="body">
         <div class="kpi-top"><div><div class="kpi-title">Economic activity (CFNAI)</div><div class="kpi-sub">3-month average, 0 = trend</div></div><span class="date">Oct 2026</span></div>
         <div class="kpi-row"><div class="kpi-val">−0.05<span class="unit">pts</span></div><div class="delta dn">▼ −0.06 pts<small>vs previous month</small></div></div>
@@ -1730,8 +1730,8 @@ const SPEC_OF = { T01: '§7', T02: '§7', T03: '§6.6, §7', C15: '§6.6', C16: 
 const specOf = (id, f) => SPEC_OF[id] || (f === 'layout' ? '§11' : /^C(2[3-9]|3\d)$/.test(id) ? '§8.4c' : /^C(39|4\d)$/.test(id) ? '§8.4d' : '§8');
 // English names for EN prompts: [title, use]
 const EN = { C01: ['Lead line + area with a "1y ago" marker', 'GDP growth, CPI, long-term rates'], C02: ['Step line', 'policy rate, reserve ratio'], C03: ['Multi-line comparison', 'deposit rates by term, FX'],
-  K01: ['Stat card row (label, figure, change vs reference)', 'top of Overview, Profile, Brief'], C04: ['Sparkline, line', 'list and table rows'], C05: ['Sparkline, bars', 'list and table rows'], C06: ['Sparkline, signed bars', 'trade balance, net FDI'],
-  C07: ['Sparkline, area split at zero', 'PMI minus 50, output gap'], C08: ['Yield curve now vs 1y ago + change bars', 'bond yields by tenor'], C09: ['Stacked columns', 'income by source, GDP by sector'], C10: ['Stacked columns + total line', 'loans by sector, total assets'],
+  K01: ['Stat card row (label, figure, change vs reference)', 'top of Overview, Profile, Brief'], C04: ['KPI card with a line sparkline', 'indicator watch grids'], C05: ['KPI card with a bar sparkline', 'indicator watch grids'], C06: ['KPI card with a signed bar sparkline', 'flows that can be negative: trade balance, net FDI'],
+  C07: ['KPI card with a sparkline area split at zero', 'oscillators: PMI minus 50, output gap'], C08: ['Yield curve now vs 1y ago + change bars', 'bond yields by tenor'], C09: ['Stacked columns', 'income by source, GDP by sector'], C10: ['Stacked columns + total line', 'loans by sector, total assets'],
   C11: ['Grouped columns + % line on right axis', 'profit + ROE, loans/deposits + growth'], C12: ['Horizontal bar list', 'top sectors, top provinces'], C13: ['Donut with total in the centre', 'deposit mix (5 groups max)'], C14: ['Read-out: 100% bar + range sliders', 'country or sector overview'],
   C15: ['Cycle monitor: range bar + 12-period heat strip', 'multi-indicator cycle table'], C16: ['Heat table (cells shaded by +/-)', 'YoY by month × indicator'], C17: ['Explorer: multi-series spline + end labels + toolbar', 'single data-table page'],
   C18: ['Same-period comparison, side by side', 'seasonal: exports, retail, CPI'], C19: ['Bar race with play', 'bank, province, product rankings'], C20: ['100% stacked columns', 'deposit mix, export mix'], C21: ['Stacked area', 'money supply, loans by term'],
@@ -1987,7 +1987,7 @@ function buildPrompt(cards) {
     opt.push(`**${L.avoid}:** ${noIds(lt.avoid, vi)}`);
   } else {
     const ids = cards.map(c => c.dataset.id);
-    out.push(`# ${ids.length === 1 ? `${L.chart}: ${nameOf(ids[0], vi)}` : L.charts(ids.length)}`, '', `**${L.myData}:** ${L.myDataPh}`, '', `## ${L.req}`, lib, ...L.R.map(x => '- ' + x));
+    out.push(`# ${ids.length === 1 ? `${compositionLines(cardById(ids[0]), vi).length ? (vi ? 'Dựng thẻ' : 'Build a card') : L.chart}: ${nameOf(ids[0], vi)}` : L.charts(ids.length)}`, '', `**${L.myData}:** ${L.myDataPh}`, '', `## ${L.req}`, lib, ...L.R.map(x => '- ' + x));
     ids.forEach(id => { const sp = chartSpec(id, L, ctx, ids.length === 1 ? 3 : 3); out.push('', ...sp.req); if (sp.opt.length) opt.push(...(ids.length > 1 ? [`**${nameOf(id, vi)}:**`] : []), ...sp.opt.map(x => '- ' + x)); });
   }
   out.push('', `- ${L.dataRules}`, '', `## ${L.opt}`, ...opt, ...styleOpt(L, ctx));
@@ -2091,6 +2091,9 @@ const featureLines = (id, vi) => { const f = FEATURES[id]; if (!f) return []; co
   return [vi ? '**Chức năng bắt buộc:**' : '**Required behaviour:**', ...f[lang].map(x => '- ' + x), ...(f.agg ? AGG_SPEC[lang].map(x => x.startsWith('  ') ? x : '- ' + x) : [])]; };
 
 // card composition (header, big figure, change, legends, controls around the chart): HTML skeleton + the CSS rules it uses
+const KPI_RULES = {
+  vi: ['Giá trị lớn = điểm cuối của chuỗi, kèm đơn vị nhỏ phía sau.', 'Thay đổi = điểm cuối - điểm liền trước; đơn vị "pp" nếu chỉ tiêu là %, mũi tên ▲ màu tăng khi dương, ▼ màu giảm khi âm, dòng nhỏ bên dưới ghi mốc so sánh.', 'Nhãn kỳ ở góc trên phải = kỳ của điểm cuối.', 'Sparkline không có trục, lưới, nhãn hay tooltip; cao 44px, rộng hết thẻ.'],
+  en: ['Big figure = the last point of the series, with a small unit after it.', 'Change = last point - previous point; "pp" when the indicator is a %, ▲ in the up colour when positive, ▼ in the down colour when negative, with a small line naming the comparison.', 'The period badge top right = the period of the last point.', 'The sparkline has no axes, grid, labels or tooltip; 44px tall, full card width.'] };
 function compositionLines(card, vi) {
   if (isTableCard(card) || card.dataset.f === 'layout') return [];
   const b = card.querySelector('.body')?.cloneNode(true); if (!b) return [];
@@ -2098,14 +2101,20 @@ function compositionLines(card, vi) {
   b.querySelectorAll('svg').forEach(el => el.replaceWith(document.createComment(' icon ')));
   const outside = [...b.childNodes].some(n => n.nodeType === 1 ? !n.classList.contains('chart') && n.textContent.trim() : n.nodeType === 3 && n.textContent.trim());
   if (!outside) return [];
-  let html = b.innerHTML.replace(/\s+/g, ' ').replace(/> </g, '>\n<').trim(); if (html.length > 2500) html = html.slice(0, 2500) + '\n<!-- … -->';
-  const cls = new Set([...b.querySelectorAll('[class]')].flatMap(el => [...el.classList]).filter(c => !['chart', 'body'].includes(c)));
+  let inner = b.innerHTML.replace(/\s+/g, ' ').replace(/> </g, '>\n  <').trim(); if (inner.length > 2500) inner = inner.slice(0, 2500) + '\n  <!-- … -->';
+  const html = `<article class="card">\n<div class="body">\n  ${inner}\n</div>\n</article>`;
+  const cls = new Set(['card', 'body', ...[...b.querySelectorAll('[class]')].flatMap(el => [...el.classList])]);
   const rules = [];
   for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch { continue; }
-    for (const r of rs) if (r.selectorText && !r.selectorText.startsWith(':root') && [...cls].some(c => new RegExp(`\\.${c}(?![\\w-])`).test(r.selectorText))) rules.push(r.cssText); }
-  return [vi ? '**Bố cục thẻ** (bắt buộc: giữ cấu trúc, cỡ chữ, vị trí; chữ và số trong mẫu là ví dụ, thay bằng tên chỉ tiêu, kỳ, giá trị mới nhất, thay đổi và mốc so sánh từ dữ liệu của tôi):'
-    : '**Card layout** (required: keep the structure, type sizes and positions; the words and numbers are examples, replace them with my indicator name, period, latest value, change and comparison point):',
-    '```html', html, '```', ...(rules.length ? ['```css', ...rules.slice(0, 40), '```'] : [])];
+    for (const r of rs) { const sel = r.selectorText; if (!sel || sel.startsWith(':root') || /:hover|\.sel\b/.test(sel)) continue;
+      const own = sel.split(',').map(x => x.trim()).filter(x => { const cs = [...x.matchAll(/\.([\w-]+)/g)].map(m => m[1]); return cs.length && cs.every(c => cls.has(c)) && !/\.card \.chart/.test(x); });
+      if (own.length) rules.push(r.cssText.replace(sel, own.join(', '))); } }
+  const vars = [...new Set(rules.join(' ').match(/--[\w-]+/g) || [])].sort(), cs = getComputedStyle(document.documentElement);
+  const id = card.dataset.id, isKpi = /^C0[4-7]$/.test(id);
+  return [vi ? '**Đây là một thẻ hoàn chỉnh, không phải chỉ biểu đồ.** Dựng đúng khung HTML và CSS dưới đây; biểu đồ nằm trong ô `.chart`. Chữ và số trong mẫu là ví dụ, lấy từ dữ liệu của tôi.'
+      : '**This is a complete card, not just a chart.** Build exactly the HTML and CSS below; the chart sits in the `.chart` slot. The words and numbers are examples; take them from my data.',
+    ...(isKpi ? KPI_RULES[vi ? 'vi' : 'en'].map(x => '- ' + x) : []),
+    '```html', html, '```', '```css', `:root { ${vars.map(v => `${v}: ${cs.getPropertyValue(v).trim()};`).join(' ')} }`, ...rules.slice(0, 40), '```'];
 }
 // ---------- Studio (DESIGN-SPEC.md §8.4f): one chart, its data (editable), template, required prompt + chosen options ----------
 const FONTS = [['bvp', 'Be Vietnam Pro · IBM Plex Mono', null, ['Be Vietnam Pro', 'IBM Plex Mono', 'Spectral']],
@@ -2190,8 +2199,12 @@ function applyTable(o, t) {
 
 // ---------- Data actually shown by each card (DESIGN-SPEC.md §12.1): registry → option extractors → DOM → sample layout ----------
 const hhmm = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' });
+const monthBack = (ym, k) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 - k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const DATA_OF = {
-  C07: () => ({ cols: ['period', 'value'], rows: d07.map((v, i) => [i + 1, v]) }),
+  C04: () => ({ cols: ['date', 'value'], rows: d04.map((v, i, a) => [monthBack('2026-10', a.length - 1 - i), v]) }),
+  C05: () => ({ cols: ['date', 'value'], rows: d05.map((v, i, a) => [monthBack('2026-10', a.length - 1 - i), v]) }),
+  C06: () => ({ cols: ['date', 'value'], rows: d06.map((v, i, a) => [monthBack('2026-10', a.length - 1 - i), v]) }),
+  C07: () => ({ cols: ['date', 'value'], rows: d07.map((v, i, a) => [monthBack('2026-10', a.length - 1 - i), v]) }),
   C08: () => ({ cols: ['tenor', 'now', 'year_ago'], rows: mat.map((m, i) => [m, now[i], ago[i]]) }),
   C17: () => ({ cols: ['date', ...Object.keys(exData)], rows: m36.map((m, i) => [m, ...Object.values(exData).map(a => a[i])]) }),
   C19: () => ({ cols: ['period', 'entity', 'value'], rows: raceData[0].flatMap((_, t) => raceNames.map((n, k) => [`T${t + 1}/2026`, n, raceData[k][t]])) }),
@@ -2344,7 +2357,7 @@ function stPrompt() {
   if (ST.note) dataLines.push(`- ${ST.note[vi ? 'vi' : 'en']}`);
   if (!ST.live && sh) dataLines.push(...sh.cols.filter(c => t.cols.includes(c[0])).map(c => `- \`${c[0]}\`: ${vi ? c[1] : c[2]}`));
   const sp = chartSpec(ST.id, L, ctx, 3, dataLines, ST.base ? [studioOption()] : null);
-  const out = [`# ${L.chart}: ${nameOf(ST.id, vi)}`, '', `## ${L.req}`, `**${L.tech}:** ${P.lib === 'echarts' ? L.ec(ST.id === 'C42') : L.nodep}`, ...L.R.map(x => '- ' + x), '', ...sp.req, '', `- ${L.dataRules}`];
+  const out = [`# ${compositionLines(ST.card, vi).length ? (vi ? 'Dựng thẻ' : 'Build a card') : L.chart}: ${nameOf(ST.id, vi)}`, '', `## ${L.req}`, `**${L.tech}:** ${P.lib === 'echarts' ? L.ec(ST.id === 'C42') : L.nodep}`, ...L.R.map(x => '- ' + x), '', ...sp.req, '', `- ${L.dataRules}`];
   const vlabel = (k, kind) => { const v = ST.val[k]; if (Array.isArray(kind)) { const c = kind.find(x => x[0] === v) || kind[0]; return vi ? c[1] : c[2]; } return v === undefined || v === '' ? (k === 'decimals' ? 1 : k === 'height' ? 320 : '') : v; };
   const chosen = ST_OPTS.filter(([k]) => ST.on[k]).map(([k, lv, le, kind]) => {
     if (k === 'font') return fontLine(vi);
