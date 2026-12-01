@@ -17,7 +17,7 @@ Use this file as the single reference when asking an AI to build a page.
 
 > Build a **<dashboard type from §11, e.g. Overview / Detail / Comparison>** following `DESIGN-SPEC.md` (rules §1b win over the source-site notes).
 > Data: `<describe or attach>`. Use gallery components `<IDs from chart-gallery.html, e.g. K01, C01, T03>`.
-> Dark theme default, light theme via `[data-theme="light"]`.
+> Light theme by default, dark via `[data-theme="dark"]`. Palette: `<teal | cobalt | plum | graphite>` (§2.3).
 
 Faster: open the gallery, set the header toggle to **Có ECharts** or **Không dependency**, and press **Prompt** on a card (or select several cards and press **Copy prompt**). The copied text holds the tokens, the rules and the chart's option, so the AI needs no other file (§8.4e).
 
@@ -149,7 +149,52 @@ Chart chrome (dark): gridline `#2a2723`, axis line `#3d3933`, axis label `#8d877
 
 ---
 
+### 2.3 Themes (palette templates)
+
+The header picks the theme (`:root[data-palette]`), the light / dark mode and the font set (§3.1). All three are remembered in the browser; the default is **teal, light, Be Vietnam Pro**. Under the header, a theme sheet shows every role of the current theme.
+
+**Each theme defines the full role set**, following impeccable "colorize" (roles, not a bag of swatches):
+
+| Group | Tokens | Rule |
+|---|---|---|
+| Background | `--paper` page, `--surface` card, `--surface-2` raised / input, `--row-hover` | One neutral ramp (unslop graphite / warm / ink, or a tint at very low chroma) |
+| Text | `--ink` primary, `--ink-2` secondary, `--ink-3` muted | Muted ≥ 4.5:1 on card (WCAG AA) |
+| Lines | `--line` = text at ~9%, `--line-strong` ~16%, `--grid` ~5.5% | Explicit colours, not alpha, so contrast is stable |
+| Highlight | `--accent` (= `--accent-fill`, `--c1`), `--on-accent`, `--accent-wash` | Exactly one; ≥ 4.5:1 on card and with its on-colour |
+| Sequential range | `--q0…--q4` | OKLab blend from a near-neutral to the accent; chroma falls off at the light end |
+| Diverging range | `--neg-4…--neg-1 · surface · --pos-1…--pos-4` | OKLab blend from the card to up / down |
+| Series | `--c1…--c7` | c1 = accent; c2–c7 OKLCH L 0.58 (light) / 0.72 (dark), C 0.06, hues 70 / 250 / 140 / neutral / 30 / 300 |
+| Direction | `--up` / `--pos`, `--down` / `--neg` | Text-safe (≥ 4.5:1); never the accent's hue |
+
+| Theme | Neutral ramp (source) | Highlight light / dark | Up / down light |
+|---|---|---|---|
+| `teal` | warm grey (incumbent) | `#0f766e` / `#45b5aa` | `#3f7d2c` / `#b4442c` |
+| `cobalt` | unslop **ink** `#f5f7fa` / `#0b0d14` | `#2952cc` / `#7d9cf0` | `#15803d` / `#dc2626` |
+| `forest` | green-grey, design-taste **Forest** (deep green + bone + amber) | amber `#b45309` / `#f0a650` | `#15803d` / `#dc2626` |
+| `graphite` | unslop **graphite** `#fafafa` / `#141415`, design-taste **monochrome** | ink `#171717` / `#ededed` | `#15803d` / `#dc2626` |
+| `plum` | unslop **warm** `#f7f4ee` / `#161513` | `#5d2a64` / `#c79ccd` (source sites) | `#3f7d2c` / `#b4442c` |
+
+**Not used:**
+- a green or red highlight, because it clashes with up / down
+- purple-to-blue glow
+- the beige + brass + espresso family (design-taste ban)
+
+**Adding a theme:** add 10 anchors to `THEMES` in `tools/themes_gen.py`: page, card, raised, 3 texts, accent, on-accent, up, down. Run it and paste the output into the palette block. Then add the name to `PALETTES`. The script prints the contrast checks.
+
 ## 3. Typography
+
+### 3.1 Font sets (header picker)
+
+All type reads three roles, `--font-ui`, `--font-num` (tabular figures) and `--font-display`; ECharts reads the same variables. Every set has a Vietnamese subset on Google Fonts and is loaded on demand.
+
+| Key | UI | Figures | Display | Character |
+|---|---|---|---|---|
+| `bvp` (default) | Be Vietnam Pro | IBM Plex Mono | Spectral | Vietnamese-first, editorial headings |
+| `inter` | Inter | JetBrains Mono | Inter | neutral, standard |
+| `plex` | IBM Plex Sans | IBM Plex Mono | IBM Plex Sans | precise, technical (unslop) |
+| `jakarta` | Plus Jakarta Sans | JetBrains Mono | Plus Jakarta Sans | warm, friendly |
+| `grotesk` | Space Grotesk | JetBrains Mono | Space Grotesk | bold, playful (unslop) |
+
 
 > **Applied (§1b):** all labels sentence case with normal tracking; headings Spectral **500** (not 600); UI weights 400–500; mono only for figures, dates, units and counts. The tables below record what the source sites do.
 
@@ -447,23 +492,85 @@ Added on request. C23 already covers the waterfall. Use C40, C42 and C43 only un
 | C43 | Basic Radar | bank scorecard vs industry median (Profile L05) | At most 2 polygons: focus solid accent with a 12% fill, benchmark dashed `--ink-3` with no fill. Polygon grid, no split areas. One max per axis, and write the scale of inverted metrics (100 − CIR). |
 | C44 | Gradient Stacked Area | deposit mix by term, loans by group | Each layer fades **within its own hue** (top 40% → bottom 5%), never hue to hue. The focus layer sits at the bottom in accent, the others `--c3`, `--c5`, `--mid`. Short legend names so the legend fits on one line. |
 
-### 8.4e Prompt export (Prompt button on each card)
+### 8.4e Prompt (Prompt button on each card)
 
-Each card has a **Prompt** button, and the bottom bar copies one prompt for every selected card. A toggle in the header picks the kind:
-- **Có ECharts**: adds the ECharts 6.1.0 script tag (plus echarts-gl for C42). Tells the AI to build the option with `css('--token')` and to call `setOption` again when the theme changes.
-- **Không dependency**: plain HTML, CSS and JS with inline SVG, CSS variables for colour and a hand-made tooltip. The ECharts option is included only as a description of the spec.
+**Prompt** opens a dialog that shows the prompt as markdown, with a **Copy markdown** button. It has two remembered switches, **Tiếng Việt / English** and **ECharts / Không thư viện**. **Xem prompt** in the bottom bar opens the same dialog for every selected card.
 
-A prompt contains:
-- the rules in §1b
-- the light and dark token blocks
-- the `css` and `vn` helpers
-- for each card:
-  - its title, description and use
-  - the resolved option for each chart, with colours as hex for the current theme, functions kept as source, and arrays cut to 24 items
-  - for tables and layouts: the header plus 3 rows of HTML, the list of controls, and the §-section to read
-- a link to this file; once the gallery is published, the link is the published URL
+**The prompt is self-contained.** It never mentions card IDs, this file, the gallery URL or token names. Charts are named by their generic type, and colours appear as a role plus hex, e.g. "accent #0f766e". Any AI can use it without this pack.
 
-If the browser blocks the clipboard, the prompt opens in a dialog, selected, for manual copy.
+| Section | Contents |
+|---|---|
+| Title + **My data** | The goal and a slot for the user's data (a description, or a table that follows the data layout) |
+| **Required** | Tech (ECharts 6.1 script tag, or plain HTML / CSS / JS with SVG) · 3 hard rules (one accent, units + one number format, source under every chart) · per chart: type and description, use, **data layout** (§12: sample table + meaning of each column), **encoding** derived from the live chart (series type, stacking, step / smooth, colour role + hex, width, area, right axis, axes, colour scale), visible columns for tables · metadata rule |
+| **Reference option** (required) | The chart's real ECharts option, with every style setting (grid margins, font sizes, line widths, label positions, tooltip, mark lines, gradients) and colours annotated by role (`"#0f766e" /* accent */`). Only `data` / `links` / `nodes` arrays shrink to their first item plus a count. With **Không thư viện** it is labelled a spec to read sizes and positions from, not code to import; this is what gets an AI's output close to the gallery |
+| **Optional** | Per chart: zoom, legend, reference lines / periods / markers, end labels, controls, the ECharts example it derives from · style (fonts, weights, hairlines, dark theme, 375px; "skip if you have a design system") · palette as `role: light / dark` |
+
+**Layout prompts** (an L-card in the selection) add:
+- the question the dashboard answers
+- the grid and its steps
+- a **slot table**: `slot | role | chart | description | source`, with a `<source name, update date>` placeholder to fill
+- the other non-chart blocks
+- full required specs for every chart placed in a slot
+- **swap rules** and a "placed from my selection" list
+
+**Slots and roles** (`SLOTS`, `roleOf` in the gallery):
+
+| Role | Charts that fit |
+|---|---|
+| `kpi` | stat card row, progress gauge |
+| `main` | trend / comparison charts (most C-cards) |
+| `side` | ranked bar list, donut, read-out, signed bars, radar, sparklines; any main chart at small size |
+| `table` | T01–T03, cycle monitor, heat table |
+
+| Layout | Slots (default chart) |
+|---|---|
+| L01 Overview | kpi (K01) · main (C01) · side (C14) · table (T03) · side (C12) |
+| L02 Detail | main (C01) · table (T01) · side (C12) |
+| L03 Explorer | main (C17) · table (T01) |
+| L04 Comparison | main (C03) · table (T01) · side (C12) |
+| L05 Profile | kpi (K01) · main (C11) · side (C43) · table (T02) |
+| L06 Monitor | table (T03) · side (C12) |
+| L07 Screener | main (C37, small) · table (C16) |
+| L08 Brief | kpi (K01) · main (C01) · side (C12) |
+
+**How selected cards are placed:**
+1. Into the slot whose default is that card.
+2. Otherwise into the first free slot with the same role.
+3. A main chart can also go into a free side slot.
+4. Otherwise it becomes an extra full-width row under the main chart.
+
+The dialog shows one select per slot, listing only charts that fit. Changing one rewrites the prompt.
+
+Swap rules written into the prompt:
+- Swap only within a role.
+- There is one accent main chart per screen; when it is replaced, the old one moves to a side slot or is dropped.
+- A chart with no matching slot becomes a new row under the main chart.
+- On every swap, switch the data to the new chart's layout.
+
+The prompt uses hyphens only.
+
+### 8.4f Studio (click a chart, or "Tùy chỉnh")
+
+A dialog for one component, from top to bottom:
+
+1. **Preview.** Table cards (T01–T03, C15, C16) show a scrollable copy of the table inside the preview frame, never over the data editor.
+   - For cartesian line / bar charts, the preview redraws from the table.
+   - Exceptions: C08, C17, C19, C23, C25, C26, C36, C38. They use helper series, timelines or their own state, so they keep the designed sample.
+   - Every other card shows its gallery render. The table then is the data layout to prepare.
+2. **Data**, editable as **Bảng / CSV / JSON**. All three edit the same table: `{cols, rows}`.
+   - Buttons: + row, + series (wide charts), **Template CSV** download (UTF-8 BOM, opens in Excel), **Nhập file** (CSV / TSV / JSON; Excel → save as CSV), **Khôi phục**.
+   - Pasting from Excel works, because tabs are detected.
+   - Numbers accept `1234.5` or `1.234,5`.
+   - The grid shows 200 rows; the CSV and JSON tabs hold everything.
+3. **Options** (checked = added to the prompt, remembered). The cartesian ones also apply to the preview.
+   - Text and labels: title, one-line takeaway, x / y axis labels, unit, source.
+   - Chart elements: grid lines (horizontal / both / none), data labels (last / all / max-min), legend (top / bottom / hidden), tooltip (axis / item / off).
+   - Numbers and scale: Y from 0, decimals, number format (vi-VN / en-US), reference line (value, label), sort descending, zoom + pan, height.
+   - Output: PNG / SVG button.
+   - Style: current font set, current theme palette (light / dark per role), dark theme.
+   - Quality: accessibility (aria-label + data table), no animation, responsive to 375px.
+   - Plus the chart's own extras (markers, zoom, the ECharts example it comes from).
+4. **Prompt.** Required: tech, 3 rules, type, use, **the user's data** (markdown table up to 60 rows, otherwise CSV up to 500 rows), encoding read from the preview, metadata rule. Then **Chosen options** only. VI / EN and ECharts / no library switches; Copy markdown.
 
 ### 8.5 Small analytic visuals (A)
 - 100% stacked status bar (§6.5), range slider (§6.6), heat strip (§6.6), horizontal bar list + donut (§6.7).
@@ -625,3 +732,65 @@ Prompt template:
 ---
 
 Layout and override rules adapted from *unslop* by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0.
+
+---
+
+## 12. Data layout for charts
+
+Rules for every chart:
+- **Use long format**: one row per observation (period × series × value). Wide format (one column per series) is fine up to 8 series. The correlation matrix needs wide format.
+- **Periods**: ISO `YYYY-MM-DD` or `YYYY-MM`; quarters `Q3/2026`; years `2026`. Sort ascending.
+- **Raw numbers**: a dot as the decimal mark, no thousands separator, no unit inside the cell. Formatting happens at display time.
+- **Metadata** outside the table: indicator name, unit, source, update date, and `kind` (`stock` balance / `flow` / `mean` rate), which decides period aggregation (§7).
+- **Missing values**: an empty cell, never 0. For days with no trading, leave the row out.
+- **Hierarchy**: `parent` / `parent_id` columns; leave them empty at the root.
+- **Let the chart compute derived values**: moving averages, quartiles, bins, correlation, ranks and cumulative sums. Do not pre-compute them.
+
+| Layout | Columns | Charts |
+|---|---|---|
+| `ts1` single series | date, value | C01, C02, C04, C05 |
+| `signed` | date, value (±) | C06, C07 |
+| `daily` | date (trading days), value | C29, C35 |
+| `events` | date, value + table start, end, label | C34 |
+| `tsN` long multi-series | date, series, value | C03, C17, C21, C44 |
+| `comp` composition | period, group, value | C09, C10, C20 |
+| `dual` two axes | period, metric, value, unit (`%` → right axis) | C11 |
+| `seasonal` | year, month, value | C18, C22 |
+| `yield` | asof, tenor, tenor_months, value | C08 |
+| `cat` / `catSigned` | category, value | C12, C13 / C24 |
+| `race` | period, entity, value | C19 |
+| `rank` | period, entity, rank | C33 |
+| `kpi` | label, value, unit, change, change_unit, vs | K01 |
+| `cycle` | indicator, group, date, value, unit, kind (≥ 5 years) | C14, C15, T03 |
+| `heat` | indicator, period, value (change) | C16 |
+| `ohlc` | date, open, high, low, close, volume | C25 |
+| `intraday` | time, price, ref_price | C38 |
+| `forecast` | date, actual, forecast, lower, upper | C26 |
+| `range` | entity, low, point, high | C36 |
+| `bubble` / `xyz` | entity, x, y, size, focus / entity, x, y, z | C27 / C42 |
+| `dist` raw observations | group, entity, value | C28, C37 |
+| `corr` wide | date + one column per indicator | C30 |
+| `matrix` | row_group, row, col_group, col, value | C41 |
+| `tree` | parent, name, value (leaves) | C31, C39 |
+| `flow` | source, target, value | C32 |
+| `gauge` | value, target, reference | C40 |
+| `radar` | entity, metric, value, max (≤ 2 entities) | C43 |
+| `bridge` | step, value, type (start / delta / end) | C23 |
+| `treetable` | id, parent_id, name, unit, date, value | T01 |
+| `statements` | item_id, parent_id, item, kind, period, value | T02 |
+
+Each prompt carries the matching layout plus the meaning of each column (`SHAPES` in the gallery).
+
+### 12.1 Sample = what the chart shows
+
+Prompts and the studio take the sample from the data the card is actually drawing (`shownTable`), checked in this order:
+1. **A registry** for charts built from helper data: C07, C08, C17, C19, C23, C26, C36, C37, C38.
+2. **Option extractors**: category line / bar, candlestick + volume, calendar / cartesian / matrix heatmap, scatter, scatter3D, tree / treemap, sankey, radar, gauge, boxplot, pie, time axis.
+3. **The DOM** for HTML cards: stat cards, bar list, read-out, and any table, keeping the tree level and group columns.
+4. **The `SHAPES` sample**, only if nothing above applies.
+
+The prompt shows 6 rows and up to 8 columns; the studio shows everything. Where the display is derived (boxplot quartiles, histogram bins), a note names the raw data to load instead.
+
+### 12.2 Label overlap guard
+
+`safeLabels()` runs on every gallery and studio render. It adds `labelLayout: { hideOverlap: true }` to any series with labels or marks, and `axisLabel.hideOverlap` to category axes, so colliding labels drop out instead of stacking. The reference option in the prompt carries the same settings.
