@@ -1937,7 +1937,7 @@ function chartSpec(id, L, ctx, level, dataLines, opts) {
   const desc = vi ? noIds(txt(card.querySelector('.card-hd p')), vi) : '';
   const ft = txt(card.querySelector('.card-ft span')), use = vi ? (ft.includes('Dùng cho:') ? ft.split('Dùng cho:')[1].trim() : /^Source|^Mẫu gốc/.test(ft) ? '' : ft) : EN[id]?.[1] || '';
   req.push(`**${L.type}:** ${nameOf(id, vi)}${desc ? '. ' + desc : ''}`); if (use) req.push(`**${L.use}:** ${use}`);
-  req.push(...(dataLines || dataBlock(id, L, vi)));
+  req.push(...(dataLines || dataBlock(id, L, vi)), ...featureLines(id, vi));
   const opt = [];
   const enc = (opts || cardOpts(card)).filter(o => arr((o.baseOption || o).series).length).map(o => encode(o, L, ctx));
   if (enc.length) { if (P.lib !== 'echarts') req.push(`**${L.enc}:**`, ...enc.flatMap(e => e.req).map(x => '- ' + x)); if (P.lib !== 'echarts') opt.push(...enc.flatMap(e => e.opt));
@@ -2020,6 +2020,75 @@ document.querySelectorAll('.card .pick').forEach(b => { const w = document.creat
   const cp = document.createElement('button'); cp.className = 'pick cp'; cp.innerHTML = ic('file-text') + 'Prompt'; cp.title = 'Xem prompt để vẽ lại mẫu này';
   const isLay = b.closest('.card').dataset.f === 'layout'; if (!isLay) { cp.innerHTML = ic('sliders-horizontal') + 'Tùy chỉnh'; cp.title = 'Mở studio: biểu đồ, dữ liệu, prompt'; }
   cp.onclick = () => isLay ? openPrompt([b.closest('.card')]) : openStudio(b.closest('.card')); b.replaceWith(w); w.append(cp, b); });
+
+// ---- required behaviour of interactive components (DESIGN-SPEC.md §6.6, §7), generic wording, VI / EN
+const AGG_SPEC = {
+  vi: ['**Gom kỳ** (menu 3 bước, áp dụng cho cả bảng và biểu đồ liên kết):',
+    '  1. Gom theo kỳ: Không / Tháng / Quý / Năm. Mỗi kỳ là tháng / quý / năm dương lịch, biên [đầu, cuối).',
+    '  2. Giá trị kỳ: Tự động theo loại chỉ tiêu (stock = cuối kỳ, flow = tổng, mean = trung bình) · Cuối kỳ · Đầu kỳ · Trung bình · BQ gia quyền theo số ngày (giá trị có hiệu lực tới quan sát kế tiếp, kể cả giá trị mang sang từ kỳ trước; không ngoại suy qua ngày mới nhất) · BQ gia quyền theo số dư (cần cột số dư) · Nhỏ nhất · Lớn nhất · Tổng · Số quan sát.',
+    '  3. Biến đổi: Không · Lũy kế · Lũy kế từ đầu năm · 12 tháng gần nhất (TTM, trống tới khi đủ 12 tháng) · Bình quân đầu - cuối kỳ · Chênh lệch / % so với kỳ trước · Chênh lệch / % so với cùng kỳ.',
+    '  - Kỳ chưa đủ (ví dụ năm mới có 3/4 quý) có dấu `*` ở tiêu đề và tooltip "Chưa đủ kỳ: 3/4"; với giá trị dạng tổng, các phép so sánh bỏ qua kỳ chưa đủ.',
+    '  - Một dòng chú thích dưới toolbar luôn ghi kỳ · giá trị kỳ · biến đổi kèm công thức.',
+    '  - Hiển thị: trung bình thêm 1 chữ số thập phân; chênh lệch và % có dấu "+"; số quan sát không có thập phân.'],
+  en: ['**Period aggregation** (3-step menu, applied to the table and the linked chart):',
+    '  1. Period: none / month / quarter / year. Each period is a calendar month / quarter / year with [start, end) bounds.',
+    '  2. Period value: auto by row kind (stock = closing, flow = sum, mean = average) · last · first · mean · days-weighted average (a value holds until the next observation, including one carried in from the previous period; never extrapolated past the latest date) · balance-weighted average (needs a balance column) · min · max · sum · count.',
+    '  3. Transform: none · cumulative · year-to-date · trailing 12 months (blank until 12 months exist) · average of opening and closing · change / % vs previous period · change / % vs same period last year.',
+    '  - A partial period (e.g. a year with 3 of 4 quarters) gets `*` in its header and a "Partial: 3/4" tooltip; for sum-like values, comparisons skip partial periods.',
+    '  - A caption under the toolbar always states period · value · transform with its formula.',
+    '  - Display: averages get one extra decimal; changes and % get a "+" sign; counts have no decimals.'] };
+const FEATURES = {
+  T01: { agg: true,
+    vi: ['Bảng dạng cây: chỉ tiêu theo dòng, kỳ theo cột (mới nhất bên trái); nhóm cha thu gọn / mở được, hiện số con, thụt lề 16px mỗi cấp có đường dẫn cây.',
+      '**Biểu đồ liên kết phía trên, trống khi mở trang**: mỗi dòng có checkbox; chỉ khi tick mới thêm dòng đó thành một series (tối đa 8), bỏ tick thì xóa. Khi chưa tick gì, hiện thông báo trống "Tick một chỉ tiêu trong bảng để vẽ". Không vẽ sẵn mọi dòng.',
+      'Series đầu tiên được tick mang màu nhấn, các series sau màu trung tính; nhãn giá trị cuối ở đầu mỗi đường.',
+      'Tìm kiếm theo tên chỉ tiêu, tô sáng phần khớp; nhóm cha của dòng khớp vẫn hiện.',
+      'Sắp xếp: thứ tự gốc · lớn nhất trước · nhỏ nhất trước · A → Z · Z → A (con vẫn nằm trong cha), kèm công tắc "Bỏ nhóm cha, xếp hạng chung" (làm phẳng cây, mỗi dòng ghi thêm tên nhóm).',
+      'Hiện tới cấp N: chọn độ sâu cây được mở (1, 2, 3, tất cả); Mở rộng tất cả / Thu gọn tất cả.',
+      'Header và cột tên cố định khi cuộn, bảng cuộn bên trong khung riêng; cột tên kéo rộng được.',
+      'Chip dạng số liệu phía trên toolbar để đổi bộ dữ liệu.',
+      'Xuất CSV / JSON / Markdown theo đúng cột đang hiển thị (sau khi gom kỳ).',
+      'Số: font mono, căn phải, định dạng vi-VN; số âm màu giảm; ô trống để trống; đơn vị ghi một lần trên bảng.'],
+    en: ['Tree table: items as rows, periods as columns (newest on the left); parent groups collapse / expand, show a child count, indent 16px per level with tree guide lines.',
+      '**Linked chart above, empty on load**: every row has a checkbox; ticking adds that row as a series (8 max), unticking removes it. With nothing ticked, show an empty state "Tick a row in the table to chart it". Never chart every row up front.',
+      'The first ticked series is in the accent, later ones neutral; an end-of-line value label on each line.',
+      'Search by item name with match highlighting; parents of matching rows stay visible.',
+      'Sort: original · largest first · smallest first · A → Z · Z → A (children stay inside their parent), plus a "Flatten groups, rank all" toggle (each flattened row shows its group name).',
+      'Show to level N: pick how deep the tree opens (1, 2, 3, all); Expand all / Collapse all.',
+      'Sticky header and name column; the table scrolls inside its own frame; the name column is resizable.',
+      'Data-form chips above the toolbar switch the dataset.',
+      'Export CSV / JSON / Markdown of the columns as shown (after aggregation).',
+      'Numbers: mono, right-aligned, one locale format; negatives in the down colour; empty cells stay blank; the unit is stated once above the table.'] },
+  T02: { agg: true,
+    vi: ['Hai tab báo cáo: Cân đối kế toán / Kết quả kinh doanh; nút chuyển Năm / Quý.',
+      'Dữ liệu gốc theo quý; chế độ Năm suy ra như báo cáo: chỉ tiêu flow = tổng 4 quý, chỉ tiêu stock = số dư cuối Q4.',
+      'Bảng dạng cây, khoản mục cấp 1 đánh số La Mã, cấp 2 số Ả Rập; dòng nhóm hiển thị tổng các dòng con; Mở rộng tất cả / Thu gọn tất cả.',
+      'Tìm kiếm khoản mục; số âm màu giảm; đơn vị (ví dụ tỷ đồng) ghi một lần trên bảng.',
+      'Ở chế độ Quý, Gom kỳ = Năm với "Tự động" phải ra đúng số của chế độ Năm; TTM tại Q4 bằng số cả năm.'],
+    en: ['Two statement tabs: balance sheet / income statement; a Year / Quarter switch.',
+      'Source data is quarterly; the Year view is derived like a filing: flow items = sum of 4 quarters, stock items = Q4 closing balance.',
+      'Tree table, level-1 items numbered in Roman numerals, level 2 in Arabic; group rows show the sum of their children; Expand all / Collapse all.',
+      'Search items; negatives in the down colour; the unit (e.g. bn VND) stated once above the table.',
+      'In Quarter mode, aggregation = Year with "auto" must reproduce the Year view exactly; TTM at Q4 equals the full year.'] },
+  T03: { agg: true,
+    vi: ['Mỗi dòng một chỉ báo: tên + kỳ + nhóm · giá trị mới nhất + đơn vị · thay đổi so với mốc (▲/▼, "pp" cho đơn vị %) · thanh vị trí trong khoảng (min - max, vòng rỗng = mốc so sánh, chấm đặc = mới nhất, đoạn giữa màu tăng / giảm, nhãn phân vị "P78") · dải nhiệt N ô (màu theo ngũ phân vị, ô cuối có viền).',
+      'Lọc nhanh dạng pill có số đếm: Tất cả · Đang tăng · Đang giảm · Gần đỉnh (≥ P80) · Gần đáy (≤ P20); bấm lần nữa để bỏ.',
+      'Toolbar: tìm kiếm · Khoảng tham chiếu (1 / 3 / 5 / 10 năm / toàn bộ) · So với (1 / 3 / 6 / 12 tháng trước) · Dải (6 / 12 / 24 kỳ) + thang màu dải · Màu theo hướng hoặc tốt / xấu (mỗi chỉ báo có "cao là tốt / thấp là tốt / trung tính") · Sắp xếp (theo nhóm, vị trí cao → thấp / thấp → cao, biến động lớn nhất, A → Z) + công tắc nhóm theo danh mục · Mở tất cả / Đóng tất cả · Xuất CSV.',
+      'Bấm một dòng (hoặc Enter) mở dòng chi tiết: sparkline trong khoảng với đường min, max, trung bình, vòng + chấm, và thống kê (mới nhất, giá trị mốc, trung bình, min / max, phân vị, hướng tốt).',
+      'Hướng ▲/▼ lấy từ số thay đổi đã làm tròn, không bao giờ hiện "▼ -0".',
+      'Sau khi gom kỳ: khoảng vẫn tính theo năm rồi đổi ra số kỳ; lựa chọn "So với" không chia hết số kỳ thì bị vô hiệu và chuyển về "1 năm trước"; giá trị dạng tổng bỏ kỳ mới nhất chưa đủ.'],
+    en: ['One row per indicator: name + period + group · latest value + unit · change vs the comparison point (▲/▼, "pp" for % units) · position-in-range bar (min - max, hollow ring = comparison point, filled dot = latest, the segment between in up / down colour, percentile label "P78") · an N-cell heat strip (colour by quintile, last cell outlined).',
+      'Quick-filter pills with counts: All · Rising · Falling · Near high (≥ P80) · Near low (≤ P20); click again to clear.',
+      'Toolbar: search · reference window (1 / 3 / 5 / 10 years / all) · compare with (1 / 3 / 6 / 12 months ago) · strip length (6 / 12 / 24 periods) + strip colour scale · colour by direction or by good / bad (each indicator is "higher is good / lower is good / neutral") · sort (by group, position high → low / low → high, biggest move, A → Z) + group-by-category toggle · Expand all / Collapse all · CSV export.',
+      'Clicking a row (or Enter) opens a detail row: window sparkline with min, max and mean lines, ring + dot, and stats (latest, comparison value, mean, min / max, percentile, good direction).',
+      'The ▲/▼ direction comes from the rounded displayed change, so "▼ -0" never appears.',
+      'After aggregation: the window stays in years and converts to periods; "compare with" choices that are not a whole number of periods are disabled and reset to "1 year ago"; sum-like values drop a partial latest period.'] },
+  C17: { vi: ['Biểu đồ liên kết với một bảng: chỉ vẽ các dòng được tick (tối đa 8), trống tới khi có dòng được chọn.', 'Toolbar: khoảng thời gian, dạng số liệu, tải ảnh; nhãn giá trị cuối cùng màu series; tooltip theo trục.'],
+    en: ['Linked to a table: plots only ticked rows (8 max), empty until something is selected.', 'Toolbar: time range, data form, image download; end value labels in the series colour; axis tooltip.'] },
+  C19: { vi: ['Thanh ngang xếp hạng theo kỳ; thanh trượt chọn kỳ + nút Phát / Dừng chạy qua các kỳ; thứ tự thanh đổi theo giá trị, có chuyển động mượt khi đổi hạng.', 'Chỉ thực thể trọng tâm mang màu nhấn; nhãn kỳ hiện lớn ở góc.'],
+    en: ['Horizontal ranked bars per period; a period slider + Play / Pause that steps through periods; bars reorder by value with a smooth transition.', 'Only the focus entity is in the accent; the current period label is shown large in a corner.'] } };
+const featureLines = (id, vi) => { const f = FEATURES[id]; if (!f) return []; const lang = vi ? 'vi' : 'en';
+  return [vi ? '**Chức năng bắt buộc:**' : '**Required behaviour:**', ...f[lang].map(x => '- ' + x), ...(f.agg ? AGG_SPEC[lang].map(x => x.startsWith('  ') ? x : '- ' + x) : [])]; };
 
 // ---------- Studio (DESIGN-SPEC.md §8.4f): one chart, its data (editable), template, required prompt + chosen options ----------
 const FONTS = [['bvp', 'Be Vietnam Pro · IBM Plex Mono', null, ['Be Vietnam Pro', 'IBM Plex Mono', 'Spectral']],
@@ -2177,7 +2246,7 @@ function refLit(v, ctx, ind = '', key = '') {
 }
 // one global guard against overlapping labels: hide colliding series labels, thin out colliding axis labels
 function safeLabels(o) {
-  const b = o.baseOption || o;
+  const b = o.baseOption || o, arr = x => x == null ? [] : Array.isArray(x) ? x : [x]; // local: runs in the first render, before later consts exist
   arr(b.series).forEach(s => { if (s && (s.label || s.endLabel || s.markPoint || s.markLine) && !s.labelLayout) s.labelLayout = { hideOverlap: true }; });
   [...arr(b.xAxis), ...arr(b.yAxis)].forEach(a => { if (a && a.type !== 'value') a.axisLabel = { ...a.axisLabel, hideOverlap: true }; });
   return o;
