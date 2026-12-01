@@ -555,7 +555,9 @@ The prompt uses hyphens only.
 
 A dialog for one component, from top to bottom:
 
-1. **Preview.** Table cards (T01–T03, C15, C16) show a scrollable copy of the table inside the preview frame, never over the data editor.
+1. **Preview: always the whole card.** A card that is more than one chart (KPI cards C04–C07, the yield curve C08, the explorer C17, the race C19) is shown complete at its gallery width, with every chart in it. Options apply to its main chart.
+   - On C04–C06, once the data is edited, the big figure, change and period follow the table.
+   - Table cards (T01–T03, C15, C16) show a scrollable copy of the table inside the preview frame, never over the data editor.
    - For cartesian line / bar charts, the preview redraws from the table.
    - Exceptions: C08, C17, C19, C23, C25, C26, C36, C38. They use helper series, timelines or their own state, so they keep the designed sample.
    - Every other card shows its gallery render. The table then is the data layout to prepare.
@@ -569,15 +571,18 @@ A dialog for one component, from top to bottom:
    | Group | Options | Shown when |
    |---|---|---|
    | **Applied to the preview** | title, x / y axis labels | the chart has visible axes |
-   | | data labels (last / max-min / all) | line or bar series |
+   | | data labels (last / max-min / all), plus a label fill line below it: none / series / accent / up-down / soft; text colour is always picked for contrast | line or bar series (not the waterfall, which has its own) |
    | | legend (top / bottom / hidden) | two or more named series |
-   | | grid (none / horizontal / both), reference line (value, label; added to the chart's own marks) | a value axis |
+   | | grid (none / horizontal / both; ticking it picks the choice that visibly changes the chart), reference line (value, label; added to the chart's own marks) | a value axis |
    | | Y from 0 | the Y axis does not already start at 0 |
    | | sort descending | one editable bar series |
    | | zoom + pan | 24 or more points, or a time axis |
    | **This chart only** | `SPECIAL[id]`, 0–2 items, e.g. C01 comparison marker, C09 100% stacked, C04–C07 "compare with", C25 MA windows, C37 bin width, T01 open level, T03 default window, focus item | defined for that card |
    | **General** | unit, decimals (1 / 0 / 2), source, current fonts, light + dark colours (and the title, for cards without axes) | always |
 
+   - A ticked list option always holds a value, so the panel, the preview and the prompt agree.
+   - **Label placement** (`placeLabels`): a line's last value goes right of its end; peaks above, troughs below; a rising point leans up-left, a falling one up-right; bars past their tip (below when negative); stacked values inside the segment, hidden if it is too small. Bars widen to fit labels, crowded series label every n-th point, the value axis gets headroom, and with a line on a second axis the bar axis is stretched so the line sits above the bars. The same rules go into the prompt line.
+   - Sample data of a KPI card ends on the figures printed on the card (`pin`).
    - Values are remembered **per chart**, so a title typed for one never shows on another. Fonts and colours are the two shared choices.
    - **Dropped** from the old list of 24: takeaway line, tooltip type, number format, height, PNG button, accessibility, no-animation, 375px, a separate dark-theme item (merged into colours), and the duplicated "from this chart" list.
    - To add a chart-specific option, add one entry to `SPECIAL` in the gallery: `[key, vi, en, control, null, [hint vi, hint en]]`, where control is empty (checkbox), `'text'`, `'number'` or a select list.

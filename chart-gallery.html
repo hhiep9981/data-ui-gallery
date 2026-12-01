@@ -110,7 +110,9 @@ h1{font:500 40px/1.05 var(--font-display);letter-spacing:-.02em;margin:6px 0 8px
 .st-main{padding:16px;min-width:0;border-right:1px solid var(--line)}
 .st-chart{width:100%;height:320px;cursor:default}
 .st-chart.html{height:auto;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
-.st-chart .body{pointer-events:none}
+.st-chart.html .body{pointer-events:none}
+.st-chart.card-view{height:auto}.st-chart.card-view>.card{margin:0 auto;max-width:100%;box-shadow:none}
+.st-chart .chart{cursor:default}
 .st-note{font-size:12px;color:var(--ink-3);margin:8px 0 12px}
 .st-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.st-bar .sp{flex:1}.st-bar .seg{margin:0}
 .st-grid{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
@@ -129,6 +131,7 @@ h1{font:500 40px/1.05 var(--font-display);letter-spacing:-.02em;margin:6px 0 8px
 .st-opts{padding:12px 16px 16px;background:var(--surface-2);overflow:auto}
 .st-opts h3{font:500 11px var(--font-ui);color:var(--ink-3);margin:0;padding:4px 0}.st-opts h3:not(:first-child){margin-top:12px;border-top:1px solid var(--line-strong);padding-top:12px}
 .st-opts .op{display:flex;align-items:center;gap:8px;height:30px}
+.st-opts .op.sub{padding-left:21px}
 .st-opts .op label{display:flex;gap:8px;align-items:center;flex:1;min-width:0;font-size:12px;color:var(--ink-2);cursor:pointer}
 .st-opts .op label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-opts .op input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none}
@@ -390,7 +393,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-
       <div class="card-hd"><span class="id">C06</span><div><h3>Thẻ chỉ số + sparkline cột âm dương</h3><p>Dòng chảy có thể âm: cột dương màu tăng, cột âm màu giảm.</p></div><span class="tag">A</span></div>
       <div class="body">
         <div class="kpi-top"><div><div class="kpi-title">Jobs added</div><div class="kpi-sub">Non-farm payrolls, per month</div></div><span class="date">Oct 2026</span></div>
-        <div class="kpi-row"><div class="kpi-val">+165<span class="unit">k</span></div><div class="delta up">▲ +0.56%<small>year on year</small></div></div>
+        <div class="kpi-row"><div class="kpi-val">+165<span class="unit">k</span></div><div class="delta up">▲ +12 k<small>vs previous month</small></div></div>
         <div class="chart spark" id="c06"></div>
       </div>
       <div class="card-ft"><span>Cán cân thương mại, FDI ròng</span><button class="pick">Chọn</button></div>
@@ -415,8 +418,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-
           <p style="font-size:13px;color:var(--ink-2)">Barely any term spread — the market is not pricing strong growth.</p>
           <div class="eyebrow" style="margin:10px 0 6px">Term spreads</div>
           <div class="spread"><span>10Y−2Y</span><div class="tr"><span style="left:50%;width:14%;background:var(--pos)"></span></div><b>+0.24</b></div>
-          <div class="spread"><span>10Y−3M</span><div class="tr"><span style="left:50%;width:30%;background:var(--pos)"></span></div><b>+0.51</b></div>
-          <div class="spread"><span>2Y−3M</span><div class="tr"><span style="left:38%;width:12%;background:var(--neg)"></span></div><b>−0.21</b></div>
+          <div class="spread"><span>10Y−3M</span><div class="tr"><span style="left:50%;width:30%;background:var(--pos)"></span></div><b>+0.52</b></div>
+          <div class="spread"><span>2Y−3M</span><div class="tr"><span style="left:50%;width:16%;background:var(--pos)"></span></div><b>+0.28</b></div>
         </div>
       </div>
       <div class="card-ft"><span>Lợi suất TPCP theo kỳ hạn, biểu lãi suất theo kỳ hạn gửi</span><button class="pick">Chọn</button></div>
@@ -764,16 +767,18 @@ mk('c03', () => ({ ...base(), grid: { left: 36, right: 16, top: 30, bottom: 24 }
   series: Object.entries(terms).map(([name, data]) => ({ name, type: 'line', step: 'end', data, symbol: 'none', lineStyle: { width: 1.75 } })) }));
 
 // C04-C07 sparklines
-const d04 = walk(30, 3, .3);
+// end a sample series on the figures its card states: last value and the one before it
+const pin = (a, last, prev) => { const k = last - a.at(-1), out = a.map(v => +(v + k).toFixed(2)); out[out.length - 2] = prev; return out; };
+const d04 = pin(walk(30, 3, .3), 4.1, 3.74);
 mk('c04', () => ({ ...base(), ...spark, xAxis: { type: 'category', show: false, boundaryGap: false, data: d04.map((_, i) => i) }, yAxis: { type: 'value', show: false, scale: true },
   series: [{ type: 'line', data: d04, symbol: 'none', lineStyle: { width: 1.5, color: css('--accent') }, markPoint: { ...endDot(d04), symbolSize: 7, itemStyle: { color: css('--accent') } } }] }));
-const d05 = walk(24, 3, .15);
+const d05 = pin(walk(24, 3, .15), 2.9, 2.6).map(v => Math.max(2.1, v));
 mk('c05', () => ({ ...base(), ...spark, xAxis: { type: 'category', show: false, data: d05.map((_, i) => i) }, yAxis: { type: 'value', show: false, min: 2 },
   series: [{ type: 'bar', barCategoryGap: '18%', data: d05.map((v, i) => ({ value: v, itemStyle: { color: css('--accent'), opacity: i === d05.length - 1 ? 1 : .35 } })) }] }));
-const d06 = walk(30, 50, 260).map(v => +(v - 40).toFixed(0));
+const d06 = pin(walk(30, 50, 260).map(v => +(v - 40).toFixed(0)), 165, 153).map(Math.round);
 mk('c06', () => ({ ...base(), ...spark, xAxis: { type: 'category', show: false, data: d06.map((_, i) => i) }, yAxis: { type: 'value', show: false },
   series: [{ type: 'bar', barCategoryGap: '25%', data: d06.map(v => ({ value: v, itemStyle: { color: v >= 0 ? css('--pos') : css('--neg') } })) }] }));
-const d07 = walk(40, .1, .35);
+const d07 = pin(walk(40, .1, .35), -.05, .01);
 mk('c07', () => ({ ...base(), ...spark, xAxis: { type: 'category', show: false, boundaryGap: false, data: d07.map((_, i) => i) }, yAxis: { type: 'value', show: false },
   series: [
     { type: 'line', data: d07.map(v => Math.max(0, v)), symbol: 'none', lineStyle: { width: 0 }, areaStyle: { color: css('--pos'), opacity: .55 } },
@@ -1071,9 +1076,9 @@ mk('c31', () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => `${p.tree
 const sk = { src: ['Điện tử', 'Dệt may, da giày', 'Máy móc', 'Nông thủy sản'], dst: ['Hoa Kỳ', 'Trung Quốc', 'EU', 'ASEAN', 'Khác'],
   v: [[58, 22, 21, 9, 30], [32, 4, 9, 3, 12], [26, 10, 7, 6, 11], [9, 13, 6, 5, 9]] };
 mk('c32', () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}<br><b>${vn(p.value, 0)} tỷ USD</b>` : `${p.name}: <b>${vn(p.value, 0)} tỷ USD</b>` },
-  series: [{ type: 'sankey', left: 8, right: 72, top: 8, bottom: 8, nodeWidth: 10, nodeGap: 10, emphasis: { focus: 'adjacency' },
+  series: [{ type: 'sankey', left: 100, right: 72, top: 8, bottom: 8, nodeWidth: 10, nodeGap: 10, emphasis: { focus: 'adjacency' },
     label: { color: css('--ink-2'), fontSize: 11, fontFamily: css('--font-ui') },
-    data: [...sk.src.map((n, i) => ({ name: n, itemStyle: { color: i === 0 ? css('--accent') : css('--past') } })), ...sk.dst.map(n => ({ name: n, itemStyle: { color: css('--c3') } }))],
+    data: [...sk.src.map((n, i) => ({ name: n, label: { position: 'left' }, itemStyle: { color: i === 0 ? css('--accent') : css('--past') } })), ...sk.dst.map(n => ({ name: n, itemStyle: { color: css('--c3') } }))],
     links: sk.src.flatMap((s2, i) => sk.dst.map((d, j) => ({ source: s2, target: d, value: sk.v[i][j] }))), lineStyle: { color: 'source', opacity: .28, curveness: .5 } }] }));
 
 // C33 bump chart
@@ -1117,7 +1122,7 @@ const treeFocus = 'Techcombank';
 const paintTree = (n, depth = 0) => ({ ...n, itemStyle: { color: n.name === treeFocus ? css('--accent') : css('--surface'), borderColor: n.name === treeFocus ? css('--accent') : css('--mid') },
   label: n.name === treeFocus ? { color: css('--ink'), fontWeight: 500 } : depth === 1 ? { show: false } : undefined, children: n.children?.map(c => paintTree(c, depth + 1)) });
 mk('c39', () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => p.treeAncestors.slice(1).map(x => x.name).join(' › ') },
-  series: [{ type: 'tree', layout: 'radial', data: [paintTree(bankTree)], top: 48, bottom: 48, left: 48, right: 48, symbol: 'circle', symbolSize: 6, initialTreeDepth: -1,
+  series: [{ type: 'tree', layout: 'radial', data: [paintTree(bankTree)], top: 72, bottom: 72, left: 72, right: 72, symbol: 'circle', symbolSize: 6, initialTreeDepth: -1,
     expandAndCollapse: false, roam: false, lineStyle: { color: css('--line-strong'), width: 1, curveness: .5 },
     label: { color: css('--ink-3'), fontSize: 10, fontFamily: css('--font-ui') }, emphasis: { focus: 'ancestor' } }] }));
 
@@ -2290,6 +2295,7 @@ const PREVIEW_OPTS = [
   ['xname', 'Nhãn trục X', 'X-axis label', 'text', c => c.axes],
   ['yname', 'Nhãn trục Y', 'Y-axis label', 'text', c => c.axes],
   ['labels', 'Nhãn giá trị', 'Data labels', [['last', 'Điểm cuối', 'Last point'], ['max', 'Cao / thấp nhất', 'Max / min'], ['all', 'Mọi điểm', 'Every point']], c => c.lineBar],
+  ['lcolor', 'Màu nhãn (chữ tự động)', 'Label fill (auto text)', [['auto', 'Không nền', 'No fill'], ['series', 'Theo series', 'Series colour'], ['accent', 'Màu nhấn', 'Accent'], ['sign', 'Tăng / giảm', 'Up / down'], ['soft', 'Nền nhạt', 'Soft']], c => c.lineBar && !!ST.on.labels],
   ['legend', 'Chú giải', 'Legend', [['top', 'Trên', 'Top'], ['bottom', 'Dưới', 'Bottom'], ['none', 'Ẩn', 'Hidden']], c => c.multi],
   ['grid', 'Đường lưới', 'Grid lines', [['none', 'Không', 'None'], ['h', 'Ngang', 'Horizontal'], ['hv', 'Ngang + dọc', 'Both']], c => c.valueAxis],
   ['refline', 'Đường mốc', 'Reference line', 'text', c => c.valueAxis, ['giá trị, nhãn', 'value, label']],
@@ -2346,7 +2352,7 @@ function capsOf(o) {
   const axes = xs.length + ys.length > 0;
   return { axes,
     valueAxis: axes && [...xs, ...ys].some(a => (a.type || 'value') === 'value'),
-    lineBar: axes && series.some(s => ['line', 'bar'].includes(s.type)),
+    lineBar: axes && ST.id !== 'C23' && series.some(s => ['line', 'bar'].includes(s.type)), // the waterfall carries its own signed labels
     multi: axes && new Set(series.map(s => s.name).filter(Boolean)).size > 1,
     canZero: !!y0 && (y0.type || 'value') === 'value' && y0.scale === true,
     canSort: ST.live && series.length === 1 && series[0].type === 'bar',
@@ -2358,13 +2364,79 @@ function optGroups(id) {
   const common = caps.axes ? COMMON_OPTS : [['title', 'Tiêu đề', 'Title', 'text'], ...COMMON_OPTS];
   return [['Hiện ngay trên xem trước', 'Applied to the preview', preview], ['Riêng mẫu này', 'This chart only', SPECIAL[id] || []], ['Chung', 'General', common]].filter(g => g[2].length);
 }
-const ST = { id: null, card: null, table: null, base: null, live: false, fmt: 'table', on: {}, val: {}, chart: null };
+const ST = { id: null, card: null, table: null, base: null, live: false, fmt: 'table', on: {}, val: {}, chart: null, extra: [] };
+const stDispose = () => { ST.chart?.dispose(); ST.chart = null; ST.extra.forEach(x => x.chart.dispose()); ST.extra = []; };
 let STORE = { shared: {}, by: {} };
 try { STORE = { ...STORE, ...JSON.parse(localStorage.getItem('dug-opts2') || '{}') }; } catch { /* defaults */ }
 const stLoad = id => { const own = STORE.by[id] || {}; ST.on = { ...own.on, ...STORE.shared }; ST.val = { ...own.val }; };
 const stSave = () => { STORE.shared = Object.fromEntries(SHARED.map(k => [k, !!ST.on[k]]));
   STORE.by[ST.id] = { on: Object.fromEntries(Object.entries(ST.on).filter(([k]) => !SHARED.includes(k))), val: ST.val }; save('dug-opts2', JSON.stringify(STORE)); };
 const fmtNum = (v, d) => v == null || v === '' ? '' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: ST.on.decimals ? d : 0 });
+// a ticked list option always holds a value; for grid lines it is the one that visibly changes the chart
+function gridDefault() {
+  const b = ST.base?.(), o = b?.baseOption || b;
+  return [...arr(o?.xAxis), ...arr(o?.yAxis)].some(a => a && a.show !== false && (a.type || 'value') === 'value' && a.splitLine?.show !== false) ? 'none' : 'h';
+}
+function fillDefaults() {
+  optGroups(ST.id).flatMap(g => g[2]).forEach(([k, , , kind]) => { if (Array.isArray(kind) && (ST.on[k] || k === 'lcolor') && !kind.some(c => c[0] === ST.val[k])) ST.val[k] = k === 'grid' ? gridDefault() : kind[0][0]; });
+}
+// text colour that reads on a given fill (WCAG contrast, white vs near-black)
+function textOn(fill) {
+  const m = fill.trim().match(/^#([0-9a-f]{6}|[0-9a-f]{3})\b/i), rgb = m ? (m[1].length === 3 ? [...m[1]].map(x => x + x) : m[1].match(/../g)).map(x => parseInt(x, 16)) : (fill.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+  const L = rgb.map(v => v / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((t, v, i) => t + v * [.2126, .7152, .0722][i], 0);
+  return 1.05 / (L + .05) > (L + .05) / .057 ? '#ffffff' : '#141414';
+}
+console.assert(textOn('#0f766e') === '#ffffff' && textOn('#eeeeee') === '#141414' && textOn('#000') === '#ffffff', 'textOn contrast self-check failed');
+// data labels placed clear of the marks: line ends to the right, peaks above, troughs below, bars past their tip, stacks inside
+function placeLabels(o, mode, tone, d) {
+  const b = o.baseOption || o, horiz = catAxisOf(b)?.d === 'y', all = arr(b.series), palette = b.color || base().color;
+  const targets = all.filter(s => ['line', 'bar'].includes(s.type) && s.itemStyle?.color !== 'transparent' && s.lineStyle?.opacity !== 0);
+  const num = x => { const p = pointVal(x); return p === '' || p === null || p === '-' || !isFinite(p) ? null : +p; };
+  const lines = targets.filter(s => s.type === 'line'), W = ST.chart?.getWidth() || 800, H = ST.chart?.getHeight() || 320;
+  let widest = 0, outside = false, ends = false, negative = false;
+  targets.forEach(s => {
+    const data = arr(s.data), vals = data.map(num), idx = vals.flatMap((v, i) => v === null ? [] : [i]); if (!idx.length) return;
+    const text = i => fmtNum(vals[i], d), chars = Math.max(...idx.map(i => text(i).length)); widest = Math.max(widest, chars);
+    const stacked = s.type === 'bar' && !!s.stack && targets.some(t => t !== s && t.stack === s.stack && idx.some(i => num(arr(t.data)[i]) !== null));
+    if (s.type === 'bar' && !horiz) (stacked ? targets.filter(t => t.stack === s.stack) : [s]).forEach(t => { if (t.barMaxWidth) t.barMaxWidth = Math.max(t.barMaxWidth, Math.min(44, chars * 6.2 + 8)); });
+    const side = s.type === 'bar' && !horiz ? new Set(targets.filter(t => t.type === 'bar').map(t => t.stack || t)).size : 1;
+    let pick = [idx.at(-1)];
+    if (mode === 'max') pick = [idx.reduce((m, i) => vals[i] > vals[m] ? i : m), idx.reduce((m, i) => vals[i] < vals[m] ? i : m)];
+    if (mode === 'all') { const step = Math.max(1, Math.ceil((horiz ? 14 : (chars * 6.2 + (s.type === 'bar' ? 4 : 8)) * side) / (((horiz ? H : W) - 70) / data.length))); pick = idx.filter(i => (idx.at(-1) - i) % step === 0); }
+    const style = i => {
+      const own = [data[i]?.itemStyle?.color, s.itemStyle?.color, s.type === 'line' ? s.lineStyle?.color : null, palette[all.indexOf(s) % palette.length]].find(c => typeof c === 'string') || css('--accent');
+      const font = { show: true, fontFamily: css('--font-num'), fontSize: 10 }, chip = { padding: [2, 4], borderRadius: 3 };
+      if (tone === 'auto') return { ...font, color: stacked ? textOn(own) : lines.length > 1 && s.type === 'line' ? own : css('--ink-2') };
+      if (tone === 'soft') return { ...font, ...chip, color: css('--ink'), backgroundColor: css('--surface-2'), borderColor: css('--line-strong'), borderWidth: 1 };
+      const fill = tone === 'series' ? own : css(tone === 'accent' ? '--accent' : vals[i] < 0 ? '--neg' : '--pos');
+      return { ...font, ...chip, color: textOn(fill), backgroundColor: fill };
+    };
+    if (mode === 'last' && s.type === 'line' && !horiz) { const i = pick[0]; ends = true; s.label = { show: false };
+      s.endLabel = { ...style(i), distance: 10, formatter: () => text(i) }; s.labelLayout = { moveOverlap: 'shiftY' }; return; }
+    const position = i => {
+      if (stacked) return 'inside';
+      if (s.type === 'bar') { if (vals[i] < 0) negative = true; return horiz ? (vals[i] < 0 ? 'left' : 'right') : vals[i] < 0 ? 'bottom' : 'top'; }
+      const others = lines.filter(t => t !== s).map(t => num(arr(t.data)[i])).filter(v => v !== null);
+      if (others.length) return others.every(v => v >= vals[i]) ? 'bottom' : 'top';
+      const near = [vals[i - 1], vals[i + 1]].filter(v => v != null);
+      return near.length && near.every(v => v >= vals[i]) ? 'bottom' : 'top';
+    };
+    const lean = i => { const a = vals[i - 1], z = vals[i + 1]; if (s.type !== 'line' || lines.length > 1 || a == null || z == null) return {};
+      return a < vals[i] && vals[i] < z ? { align: 'right' } : a > vals[i] && vals[i] > z ? { align: 'left' } : {}; };
+    if (s.type === 'line' && (!s.symbol || s.symbol === 'none' || s.showSymbol === false)) Object.assign(s, { symbol: 'circle', symbolSize: 0, showSymbol: true }); // no symbol, no label
+    if (s.type === 'line') s.showAllSymbol = true;
+    const chosen = new Set(pick); s.label = { show: false, fontFamily: css('--font-num'), fontSize: 10 };
+    s.data = data.map((x, i) => { if (!chosen.has(i)) return x; const at = position(i); if (!stacked) outside = true;
+      return { ...(x && typeof x === 'object' && !Array.isArray(x) ? x : { value: x }), label: { ...style(i), ...lean(i), position: at, distance: 6, formatter: () => text(i) } }; });
+    s.labelLayout = stacked ? p => p.rect && (p.rect.height < p.labelRect.height || p.rect.width < p.labelRect.width + 2) ? { x: -9999, y: -9999 } : { hideOverlap: true } : { hideOverlap: true };
+  });
+  const bars = targets.filter(t => t.type === 'bar'), ys = arr(b.yAxis), barAxis = bars[0]?.yAxisIndex || 0;
+  if (!horiz && bars.length && ys[barAxis] && lines.some(t => (t.yAxisIndex || 0) !== barAxis)) ys[barAxis].max = v => { const x = v.max * 1.6, u = 10 ** Math.floor(Math.log10(x || 1)); return Math.ceil(x / u * 2) / 2 * u; };
+  // room for the labels: headroom on the value axis, margin on the side they stick out of
+  if (outside) arr(horiz ? b.xAxis : b.yAxis).forEach(a => { if (a && (a.type || 'value') === 'value' && a.max == null) a.boundaryGap = [negative || a.scale ? '12%' : 0, '12%']; });
+  const room = Math.ceil(ends || (horiz && outside) ? widest * 6.2 + 22 : outside ? widest * 3.1 + 8 : 0);
+  if (room && b.grid) { const wider = g => ({ ...g, right: typeof g.right === 'string' ? g.right : Math.max(g.right ?? 16, room) }); b.grid = Array.isArray(b.grid) ? b.grid.map(wider) : wider(b.grid); }
+}
 function studioOption() {
   const o = ST.base(), caps = capsOf(o), fit = Object.fromEntries(PREVIEW_OPTS.map(d => [d[0], d[4](caps) && ST.on[d[0]]]));
   if (ST.live) applyTable(o, fit.sort ? { ...ST.table, rows: [...ST.table.rows].sort((a, b) => (numOf(b[1]) ?? -Infinity) - (numOf(a[1]) ?? -Infinity)) } : ST.table);
@@ -2376,9 +2448,7 @@ function studioOption() {
   if (on.yname && v.yname && y0) { Object.assign(y0, { name: v.yname, nameLocation: 'end', nameGap: 10, nameTextStyle: { ...nameStyle, align: 'left' } }); if (g) g.top = (g.top || 16) + 16; }
   if (on.grid) { arr(b.yAxis).forEach(a => a && (a.splitLine = { show: v.grid !== 'none', lineStyle: { color: css('--grid') } })); arr(b.xAxis).forEach(a => a && (a.splitLine = { show: v.grid === 'hv', lineStyle: { color: css('--grid') } })); }
   if (on.zero) arr(b.yAxis).slice(0, 1).forEach(a => { a.scale = false; a.min = 0; });
-  if (on.labels) arr(b.series).forEach(s => { if (!['line', 'bar'].includes(s.type) || s.itemStyle?.color === 'transparent' || s.lineStyle?.opacity === 0) return; const n = arr(s.data).length;
-    if ((v.labels || 'last') === 'max') s.markPoint = { symbol: 'pin', symbolSize: 0, label: { show: true, color: css('--ink-2'), fontFamily: css('--font-num'), fontSize: 10, formatter: p => fmtNum(p.value, d) }, data: [{ type: 'max' }, { type: 'min' }] };
-    else s.label = { show: true, position: s.type === 'bar' && catAxisOf(b)?.d === 'y' ? 'right' : 'top', color: css('--ink-2'), fontFamily: css('--font-num'), fontSize: 10, formatter: p => (v.labels === 'all' || p.dataIndex === n - 1) ? fmtNum(pointVal(p.data), d) : '' }; });
+  if (on.labels) placeLabels(o, v.labels || 'last', v.lcolor || 'auto', d);
   if (on.legend) b.legend = v.legend === 'none' ? { show: false } : { ...legendTop(), top: v.legend === 'bottom' ? 'auto' : 0, bottom: v.legend === 'bottom' ? 0 : 'auto' };
   if (on.decimals) b.tooltip = { ...(b.tooltip || base().tooltip), valueFormatter: x => fmtNum(x, d) + (on.unit && v.unit ? ' ' + v.unit : '') };
   if (on.zoom) { b.dataZoom = [{ type: 'inside', zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, preventDefaultMouseMove: false }, { type: 'slider', height: 18, bottom: 4, borderColor: css('--line'), fillerColor: css('--accent-wash'), textStyle: { color: css('--ink-3'), fontSize: 10 } }]; if (g) g.bottom = (g.bottom || 24) + 30; }
@@ -2388,9 +2458,24 @@ function studioOption() {
   return safeLabels(o);
 }
 function stRender() {
-  if (ST.base) $('#st-chart').style.height = '320px';
+  if (ST.base && !$('#st-chart').classList.contains('card-view')) $('#st-chart').style.height = '320px';
+  ST.extra.forEach(x => x.chart.setOption(safeLabels(x.opt()), true)); kpiSync();
   if (ST.base) { try { ST.chart.setOption(studioOption(), true); } catch (e) { console.error('studio', e); $('#st-note').textContent = String(e.message || e); } }
   stPrompt();
+}
+// KPI cards: once the data is edited, the figure, change and period follow the table (KPI_RULES)
+function kpiSync() {
+  if (!/^C0[4-6]$/.test(ST.id)) return;
+  const part = (root, sel) => root.querySelector(sel), view = $('#st-chart'), src = ST.card.querySelector('.body');
+  ['.kpi-val', '.delta', '.date'].forEach(sel => { part(view, sel).innerHTML = part(src, sel).innerHTML; part(view, sel).className = part(src, sel).className; });
+  const rows = ST.table.rows.filter(r => numOf(r[1]) !== null);
+  if (JSON.stringify(ST.table) === ST.orig || !rows.length) return;
+  const f = v => v.toLocaleString('en-US', { maximumFractionDigits: 2 }), last = numOf(rows.at(-1)[1]), unit = part(src, '.unit')?.textContent || '', when = String(rows.at(-1)[0]);
+  part(view, '.kpi-val').innerHTML = `${ST.id === 'C06' && last > 0 ? '+' : ''}${f(last)}<span class="unit">${esc(unit)}</span>`;
+  part(view, '.date').textContent = /^\d{4}-\d{2}$/.test(when) ? new Date(+when.slice(0, 4), +when.slice(5) - 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : when;
+  const delta = part(view, '.delta'), diff = rows.length > 1 ? last - numOf(rows.at(-2)[1]) : null;
+  delta.className = 'delta ' + (diff < 0 ? 'dn' : 'up');
+  delta.innerHTML = diff === null ? '' : `${diff < 0 ? '▼ ' : '▲ +'}${f(diff)} ${esc(unit === '%' ? 'pp' : unit)}<small>vs previous period</small>`;
 }
 let stTimer = 0; const stLater = () => { clearTimeout(stTimer); stTimer = setTimeout(stRender, 180); };
 const GRID_MAX = 200;
@@ -2406,15 +2491,19 @@ function stShowData() {
 }
 function stOpts() {
   const vi = P.lang === 'vi';
-  const row = ([k, lv, le, kind, , hint]) => { const on = !!ST.on[k], label = vi ? lv : le, val = ST.val[k] ?? '';
+  const row = ([k, lv, le, kind, , hint]) => { const sub = k === 'lcolor', on = sub || !!ST.on[k], label = vi ? lv : le, val = ST.val[k] ?? '';
     const ctl = !on || !kind ? '' : Array.isArray(kind) ? `<select data-v="${k}" aria-label="${esc(label)}">${kind.map(([cv, a, b]) => `<option value="${esc(cv)}"${cv === val ? ' selected' : ''}>${esc(vi ? a : b)}</option>`).join('')}</select>`
       : `<input data-v="${k}" type="${kind}" value="${esc(val)}" aria-label="${esc(label)}" placeholder="${esc(hint ? hint[vi ? 0 : 1] : '')}"${kind === 'number' ? ' min="0"' : ''}>`;
-    return `<div class="op"><label title="${esc(label)}"><input type="checkbox" data-k="${k}"${on ? ' checked' : ''}><span>${esc(label)}</span></label>${ctl}</div>`; };
+    return sub ? `<div class="op sub"><label title="${esc(label)}"><span>${esc(label)}</span></label>${ctl}</div>`
+      : `<div class="op"><label title="${esc(label)}"><input type="checkbox" data-k="${k}"${on ? ' checked' : ''}><span>${esc(label)}</span></label>${ctl}</div>`; };
   $('#st-opts').innerHTML = optGroups(ST.id).map(([gv, ge, defs]) => `<h3>${vi ? gv : ge}</h3>${defs.map(row).join('')}`).join('');
 }
 // chosen options → one prompt line each; an input left empty adds nothing
 function chosenLines(vi, toks) {
   return optGroups(ST.id).flatMap(g => g[2]).filter(d => ST.on[d[0]]).map(([k, lv, le, kind]) => {
+    if (k === 'labels') { const at = kind.find(x => x[0] === ST.val.labels) || kind[0], fill = PREVIEW_OPTS.find(x => x[0] === 'lcolor')[3].find(x => x[0] === ST.val.lcolor) || ['auto', 'Không nền', 'No fill'];
+      return vi ? `Nhãn giá trị: ${at[1]}; nền nhãn: ${fill[1]}, màu chữ tự động tương phản với nền. Nhãn không đè lên đường / cột: điểm cuối của đường đặt bên phải, đỉnh ở trên, đáy ở dưới, cột âm ở dưới, cột chồng ở trong đoạn (ẩn khi đoạn quá nhỏ); chừa lề cho nhãn và bỏ bớt nhãn khi chật`
+        : `Data labels: ${at[2]}; label fill: ${fill[2]}, text colour picked automatically for contrast. Labels never sit on lines or bars: a line's last value goes to its right, peaks above, troughs below, negative bars below, stacked values inside the segment (hidden when too small); leave margin for labels and thin them when crowded`; }
     if (k === 'font') return fontLine(vi);
     if (k === 'palette') { const pair = ks => ks.map(x => `${toks.light[x]}/${toks.dark[x]}`).join(' ');
       return `${vi ? 'Màu (sáng/tối)' : 'Colours (light/dark)'}: ${[['nền', 'background', ['--surface']], ['chữ', 'text', ['--ink']], ['nhấn', 'accent', ['--accent']], ['tăng', 'up', ['--up']], ['giảm', 'down', ['--down']], ['lưới', 'grid', ['--grid']], ['series', 'series', ['--c2', '--c3', '--c4']]].map(([a, b, ks]) => `${vi ? a : b} ${pair(ks)}`).join('; ')}`; }
@@ -2452,13 +2541,24 @@ function openStudio(card) {
   ST.orig = JSON.stringify(ST.table);
   stLoad(id);
   $('#st-title').textContent = nameOf(id, vi);
-  ST.chart?.dispose(); ST.chart = null; const box = $('#st-chart'); box.replaceChildren(); box.classList.toggle('html', !ST.base); box.style.height = '';
-  if (ST.base) { ST.chart = echarts.init(box, null, { renderer: id === 'C42' ? 'canvas' : 'svg' }); }
-  else { const b = card.querySelector('.body').cloneNode(true); b.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); b.inert = true; box.append(b); }
+  stDispose(); const box = $('#st-chart'), body = card.querySelector('.body');
+  const solo = !!ST.base && body.children.length === 1 && body.firstElementChild === el; // a card that is more than one chart is shown whole
+  box.replaceChildren(); box.className = 'st-chart' + (!ST.base ? ' html' : solo ? '' : ' card-view'); box.style.height = '';
+  let copy = null;
+  if (!solo) { copy = body.cloneNode(true); copy.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); }
+  if (copy && !ST.base) { copy.inert = true; box.append(copy); }
+  else if (copy) { copy.querySelectorAll('.chart').forEach(n => { n.replaceChildren(); n.removeAttribute('_echarts_instance_'); n.removeAttribute('title'); });
+    const view = document.createElement('div'); view.className = 'card'; view.style.width = card.offsetWidth + 'px'; view.append(copy); box.append(view); }
   $('#st-note').textContent = (ST.live ? (vi ? 'Xem trước vẽ lại theo bảng bên dưới.' : 'The preview redraws from the table below.')
     : (vi ? 'Bảng bên dưới là đúng dữ liệu đang hiển thị. Sửa bảng sẽ cập nhật prompt; loại này giữ hình mẫu khi xem trước.' : 'The table below is the data shown. Edits update the prompt; this type keeps its designed preview.')) + (ST.note ? ' ' + ST.note[vi ? 'vi' : 'en'] : '');
   $('#st-addcol').hidden = !ST.live;
-  stOpts(); stShowData(); $('#studio').showModal(); ST.chart?.resize(); stRender();
+  fillDefaults(); stOpts(); stShowData(); $('#studio').showModal();
+  if (ST.base) { // charts are created once the dialog is open, so they get real sizes
+    const make = (node, canvas) => echarts.init(node, null, { renderer: canvas ? 'canvas' : 'svg' });
+    if (solo) ST.chart = make(box, id === 'C42');
+    else { const from = body.querySelectorAll('.chart'); copy.querySelectorAll('.chart').forEach((node, i) => { if (from[i] === el) ST.chart = make(node, id === 'C42');
+      else { const opt = charts.find(x => x.getDom() === from[i])?._opt; if (opt) ST.extra.push({ chart: make(node), opt }); } }); } }
+  ST.chart?.resize(); stRender();
 }
 // events
 $('#st-fmt').onclick = e => { const b = e.target.closest('button'); if (!b) return; ST.fmt = b.dataset.v; stShowData(); };
@@ -2473,14 +2573,14 @@ $('#st-tpl').onclick = () => { const a = document.createElement('a'); a.href = U
 $('#st-file').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(txt2 => { try { ST.table = /\.json$/i.test(f.name) ? parseJson(txt2) : parseDelimited(txt2.replace(/^﻿/, '')); $('#st-err').textContent = ''; stShowData(); stRender(); }
   catch { $('#st-err').textContent = P.lang === 'vi' ? `Không đọc được ${f.name}. Dùng CSV, TSV hoặc JSON; với Excel hãy lưu thành CSV.` : `Could not read ${f.name}. Use CSV, TSV or JSON; save Excel files as CSV.`; } }); e.target.value = ''; };
 $('#st-opts').addEventListener('change', e => { const x = e.target, k = x.dataset.k;
-  if (k) { ST.on[k] = x.checked; stSave(); stOpts(); ($(`#st-opts [data-v="${k}"]`) || $(`#st-opts [data-k="${k}"]`)).focus(); stRender(); }
+  if (k) { ST.on[k] = x.checked; fillDefaults(); stSave(); stOpts(); ($(`#st-opts [data-v="${k}"]`) || $(`#st-opts [data-k="${k}"]`)).focus(); stRender(); }
   else if (x.dataset.v) { ST.val[x.dataset.v] = x.value; stSave(); stRender(); } });
 $('#st-opts').addEventListener('input', e => { const x = e.target; if (x.dataset.v && x.tagName === 'INPUT') { ST.val[x.dataset.v] = x.value; stSave(); stLater(); } });
 ['st-lang', 'st-lib'].forEach(id => $('#' + id).onclick = e => { const b = e.target.closest('button'); if (!b) return; P[id === 'st-lang' ? 'lang' : 'lib'] = b.dataset.v; save('dug-prompt', JSON.stringify(P)); if (id === 'st-lang') { stOpts(); stShowData(); $('#st-title').textContent = nameOf(ST.id, P.lang === 'vi'); } stPrompt(); });
 $('#st-close').onclick = () => $('#studio').close();
 $('#studio').addEventListener('click', e => { if (e.target === $('#studio')) $('#studio').close(); });
-$('#studio').addEventListener('close', () => { if ($('#studio').open) return; ST.chart?.dispose(); ST.chart = null; });
-addEventListener('resize', () => ST.chart?.resize());
+$('#studio').addEventListener('close', () => { if ($('#studio').open) return; stDispose(); });
+addEventListener('resize', () => { ST.chart?.resize(); ST.extra.forEach(x => x.chart.resize()); });
 $('#st-copy').onclick = () => { const b = $('#st-copy span'), md = $('#st-md').dataset.raw, vi = P.lang === 'vi';
   const done = ok => { b.textContent = ok ? (vi ? 'Đã copy' : 'Copied') : (vi ? 'Bôi đen rồi Ctrl/Cmd + C' : 'Select and press Ctrl/Cmd + C'); setTimeout(() => { b.textContent = 'Copy markdown'; }, 1800); };
   (navigator.clipboard ? navigator.clipboard.writeText(md) : Promise.reject()).then(() => done(true), () => { getSelection().selectAllChildren($('#st-md')); let ok = false; try { ok = document.execCommand('copy'); } catch { /* manual */ } done(ok); }); };
