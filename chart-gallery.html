@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Data UI Gallery</title>
 <script>try { const d = document.documentElement; d.dataset.theme = localStorage.getItem('dug-theme') || 'light'; d.dataset.palette = localStorage.getItem('dug-palette') || 'teal'; d.dataset.font = localStorage.getItem('dug-font') || 'bvp'; } catch { /* storage blocked: defaults */ }</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <script src="vendor/echarts.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="vendor/lucide.min.js"></script>
 <style>
 /* Tokens: see DESIGN-SPEC.md §2 */
 :root[data-theme="light"]{
@@ -1167,7 +1166,7 @@ const opt42 = () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => `${p.
   xAxis3D: ax3('NIM %'), yAxis3D: ax3('ROE %'), zAxis3D: ax3('Nợ xấu %'),
   series: [{ type: 'scatter3D', shading: 'color', symbolSize: 9, data: banks3.map(b => ({ ...b, itemStyle: { color: b.name === 'Techcombank' ? css('--accent') : css('--past'), opacity: b.name === 'Techcombank' ? 1 : .8 } })),
     label: { show: false }, emphasis: { label: { show: true, formatter: p => p.name, textStyle: { color: css('--ink'), fontSize: 11, backgroundColor: css('--surface') } } } }] });
-const GL_SRC = 'https://cdn.jsdelivr.net/npm/echarts-gl@2.1.0/dist/echarts-gl.min.js';
+const GL_SRC = 'vendor/echarts-gl.min.js';
 new IntersectionObserver((es, ob) => { if (!es.some(e => e.isIntersecting)) return; ob.disconnect();
   const sc = document.createElement('script'); sc.src = GL_SRC;
   sc.onload = () => { const c = mk('c42', opt42, 'canvas'); try { c.setOption(opt42(), true); } catch (e) { console.error('c42', e); } };
@@ -2125,16 +2124,15 @@ function compositionLines(card, vi) {
     '```html', html, '```', '```css', `:root { ${vars.map(v => `${v}: ${cs.getPropertyValue(v).trim()};`).join(' ')} }`, ...rules.slice(0, 40), '```'];
 }
 // ---------- Studio (DESIGN-SPEC.md §8.4f): one chart, its data (editable), template, required prompt + chosen options ----------
-const FONTS = [['bvp', 'Be Vietnam Pro · IBM Plex Mono', null, ['Be Vietnam Pro', 'IBM Plex Mono', 'Spectral']],
-  ['inter', 'Inter · JetBrains Mono', 'Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500', ['Inter', 'JetBrains Mono', 'Inter']],
-  ['plex', 'IBM Plex Sans · IBM Plex Mono', 'IBM+Plex+Sans:wght@400;500;600', ['IBM Plex Sans', 'IBM Plex Mono', 'IBM Plex Sans']],
-  ['jakarta', 'Plus Jakarta Sans · JetBrains Mono', 'Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500', ['Plus Jakarta Sans', 'JetBrains Mono', 'Plus Jakarta Sans']],
-  ['grotesk', 'Space Grotesk · JetBrains Mono', 'Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500', ['Space Grotesk', 'JetBrains Mono', 'Space Grotesk']]];
+const FONTS = [['bvp', 'Be Vietnam Pro · IBM Plex Mono', ['Be Vietnam Pro', 'IBM Plex Mono', 'Spectral']],
+  ['inter', 'Inter · JetBrains Mono', ['Inter', 'JetBrains Mono', 'Inter']],
+  ['plex', 'IBM Plex Sans · IBM Plex Mono', ['IBM Plex Sans', 'IBM Plex Mono', 'IBM Plex Sans']],
+  ['jakarta', 'Plus Jakarta Sans · JetBrains Mono', ['Plus Jakarta Sans', 'JetBrains Mono', 'Plus Jakarta Sans']],
+  ['grotesk', 'Space Grotesk · JetBrains Mono', ['Space Grotesk', 'JetBrains Mono', 'Space Grotesk']]];
 const fontSet = () => FONTS.find(f => f[0] === document.documentElement.dataset.font) || FONTS[0];
-const loadFont = k => { const f = FONTS.find(x => x[0] === k); if (!f?.[2] || document.querySelector(`link[data-font="${k}"]`)) return Promise.resolve();
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.font = k; l.href = `https://fonts.googleapis.com/css2?family=${f[2]}&display=swap`; document.head.append(l);
-  return new Promise(r => { l.onload = r; l.onerror = r; }).then(() => Promise.all(f[3].map(n => document.fonts.load(`500 14px "${n}"`).catch(() => null)))); };
-const fontLine = vi => { const [, , g, [ui, num, disp]] = fontSet();
+const loadFont = k => { const f = FONTS.find(x => x[0] === k); // faces come from vendor/fonts/fonts.css; wait for them so charts measure text right
+  return f ? Promise.all(f[2].map(n => document.fonts.load(`500 14px "${n}"`).catch(() => null))) : Promise.resolve(); };
+const fontLine = vi => { const [, , [ui, num, disp]] = fontSet();
   return vi ? `Font: ${ui} cho chữ, ${num} cho số (tabular-nums), ${disp} cho tiêu đề; weight 400/500, tối đa 600. Google Fonts: https://fonts.google.com/specimen/${ui.replace(/ /g, '+')}`
     : `Fonts: ${ui} for text, ${num} for figures (tabular-nums), ${disp} for headings; weights 400/500, 600 max. Google Fonts: https://fonts.google.com/specimen/${ui.replace(/ /g, '+')}`; };
 T.vi.S[0] = ''; T.en.S[0] = ''; // filled per call from the current font set

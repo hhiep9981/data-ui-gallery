@@ -185,7 +185,7 @@ The header picks the theme (`:root[data-palette]`), the light / dark mode and th
 
 ### 3.1 Font sets (header picker)
 
-All type reads three roles, `--font-ui`, `--font-num` (tabular figures) and `--font-display`; ECharts reads the same variables. Every set has a Vietnamese subset on Google Fonts and is loaded on demand.
+All type reads three roles, `--font-ui`, `--font-num` (tabular figures) and `--font-display`; ECharts reads the same variables. Every set has a Vietnamese subset on Google Fonts. The gallery self-hosts them (`vendor/fonts/fonts.css`), and the browser downloads a face only when it is used. To add a set, add its woff2 files and `@font-face` rules there, then one entry in `FONTS`.
 
 | Key | UI | Figures | Display | Character |
 |---|---|---|---|---|
