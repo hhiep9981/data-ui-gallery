@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data UI Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/6.1.0/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>
+/* Tokens: see DESIGN-SPEC.md §2 */
+:root[data-theme="light"]{
+  --paper:#fbfaf7;--surface:#fff;--surface-2:#f6f4ef;--row-hover:#fcfaf4;
+  --ink:#1b1a17;--ink-2:#56524a;--ink-3:#7d796f;--line:#e9e5dc;--line-strong:#d8d3c8;
+  --accent:#0f766e;--accent-fill:#0f766e;--on-accent:#fff;--accent-wash:#e6f2f0;--clay:#b4442c;
+  --up:#3f7d2c;--down:#b4442c;--pos:#4d8a2f;--neg:#c2512f;--grid:#eeebe3;--past:#b3ad9f;--mid:#c4bfb3;
+  --fill-top:rgba(15,118,110,.14);--fill-bottom:rgba(15,118,110,0);
+  --pos-1:#eef3ea;--pos-2:#dde8d2;--pos-3:#c4d9b4;--pos-4:#a7c78e;
+  --neg-1:#f6ece7;--neg-2:#efd7cf;--neg-3:#e4beb1;--neg-4:#d39e8d;
+  --q0:#e7e5df;--q1:#c9d9d5;--q2:#8fbab3;--q3:#4f978e;--q4:#0f766e;
+  --c1:#0f766e;--c2:#a8844e;--c3:#687789;--c4:#7f9a78;--c5:#a29e94;--c6:#b0786a;--c7:#8b84a3;
+  --shadow-card:0 1px 2px rgba(27,26,23,.05);
+}
+:root[data-theme="dark"]{
+  --paper:#161514;--surface:#1d1c1a;--surface-2:#242320;--row-hover:#221f1b;
+  --ink:#f0efec;--ink-2:#c3c2b7;--ink-3:#8f8c83;--line:#2f2d29;--line-strong:#3d3a35;
+  --accent:#45b5aa;--accent-fill:#45b5aa;--on-accent:#0b1514;--accent-wash:#16302d;--clay:#ef8a72;
+  --up:#9ccc7a;--down:#ef8a72;--pos:#8cc56a;--neg:#e2704f;--grid:#2a2926;--past:#6b675f;--mid:#57534c;
+  --fill-top:rgba(69,181,170,.18);--fill-bottom:rgba(69,181,170,0);
+  --pos-1:#1c271d;--pos-2:#24361f;--pos-3:#2e4a27;--pos-4:#3d6332;
+  --neg-1:#2b1e1a;--neg-2:#3d2620;--neg-3:#55322a;--neg-4:#714034;
+  --q0:#2c2b28;--q1:#24403c;--q2:#2d6660;--q3:#3b8d84;--q4:#5cc2b7;
+  --c1:#45b5aa;--c2:#b8955c;--c3:#8a96a8;--c4:#8fae91;--c5:#8f8b83;--c6:#c08b7b;--c7:#a397bf;
+  --shadow-card:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 16px 64px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+h1{font:500 40px/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:6px 0 8px}
+.eyebrow{font:500 10.5px "IBM Plex Mono",monospace;color:var(--ink-3)}
+.lead{color:var(--ink-2);max-width:640px;margin:0}
+.btn{font:500 12px "Be Vietnam Pro";color:var(--ink-2);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{color:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{font:500 12px "Be Vietnam Pro";color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;min-width:0}
+.card.wide{grid-column:1/-1}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-wash),var(--shadow-card)}
+.card-hd{display:flex;gap:10px;align-items:flex-start;padding:14px 16px 0}
+.id{font:600 11px "IBM Plex Mono";color:var(--accent);background:var(--accent-wash);border-radius:4px;padding:2px 6px;flex:none}
+.card-hd h3{font:500 16px/1.3 Spectral,serif;margin:0}
+.card-hd p{margin:2px 0 0;font-size:12px;color:var(--ink-3)}
+.tag{margin-left:auto;font:500 9px "IBM Plex Mono";color:var(--ink-3);border:1px solid var(--line-strong);border-radius:4px;padding:2px 5px;flex:none}
+.body{padding:12px 16px;flex:1}
+.chart{width:100%;height:220px}
+.chart.sm{height:150px}
+.chart.spark{height:44px}
+.card-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 16px;font-size:11px;color:var(--ink-3)}
+.pick{font:500 11px "Be Vietnam Pro";border:1px solid var(--line-strong);background:transparent;color:var(--ink-2);border-radius:6px;padding:3px 10px;cursor:pointer}
+#pdlg{width:min(760px,calc(100vw - 32px));border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);padding:16px}
+#pdlg::backdrop{background:rgba(0,0,0,.4)}
+.pd-hd{display:flex;gap:12px;align-items:center;margin-bottom:8px}.pd-hd p{flex:1;margin:0;font-size:12px;color:var(--ink-3)}
+#pdlg textarea{width:100%;height:60vh;font:12px/1.5 "IBM Plex Mono";background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:12px;resize:vertical}
+.ft-act{display:flex;gap:6px;flex:none}
+.pick.cp{display:inline-flex;align-items:center;gap:4px}
+.pick.cp svg{width:12px;height:12px}
+.card.sel .pick:not(.cp){background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+/* KPI */
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start}
+.kpi-title{font-weight:600;font-size:14px}.kpi-sub{font-size:12px;color:var(--ink-3)}
+.date{font:400 10px "IBM Plex Mono";background:var(--surface-2);border-radius:4px;padding:2px 6px;color:var(--ink-3)}
+.kpi-row{display:flex;justify-content:space-between;align-items:flex-end;margin:14px 0 6px}
+.kpi-val{font:500 25px "IBM Plex Mono"}.unit{font-size:11px;color:var(--ink-3);margin-left:3px}
+.delta{text-align:right;font:600 12px "IBM Plex Mono"}.delta small{display:block;font:400 10px "Be Vietnam Pro";color:var(--ink-3)}
+.up{color:var(--pos)}.dn{color:var(--clay)}
+/* readout + cycle */
+.stack{display:flex;height:8px;border-radius:2px;overflow:hidden;gap:2px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--ink-3);margin-top:8px;flex-wrap:wrap;align-items:center}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.rs-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px}
+.rs{position:relative;width:50px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--q0),var(--q3))}
+.rs i{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#f0efec;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:500 10px "IBM Plex Mono";color:var(--ink-3);text-align:left;padding:8px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:var(--row-hover)}
+.num{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.rng{display:flex;align-items:center;gap:6px;font:10px "IBM Plex Mono";color:var(--ink-3)}
+.rng .tr{position:relative;flex:1;height:4px;background:var(--surface-2);border-radius:2px;min-width:90px}
+.rng .seg{position:absolute;top:0;height:4px;border-radius:2px}
+.rng .ring,.rng .dot{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%)}
+.rng .ring{border:2px solid var(--ink-3);background:var(--surface)}.rng .dot{background:var(--ink)}
+.heat{display:flex;gap:2px}.heat b{width:9px;height:14px;border-radius:2px}.heat b:last-child{outline:1.5px solid var(--ink);outline-offset:1px}
+.hbar{display:grid;grid-template-columns:22px 1fr 90px 26px;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.hbar .b{height:6px;border-radius:3px;background:var(--accent);opacity:.7}
+.heatcell td.num{font-size:12px}
+.spread{display:grid;grid-template-columns:70px 1fr 50px;gap:8px;align-items:center;font:12px "IBM Plex Mono";padding:4px 0}
+.spread .tr{position:relative;height:6px;background:var(--surface-2);border-radius:3px}
+.spread .tr span{position:absolute;top:0;height:6px;border-radius:3px}
+.spread .tr::after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:12px;background:var(--line-strong)}
+@media (max-width:720px){.c08-body{grid-template-columns:1fr!important}h1{font-size:32px}}
+.ctool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.cbtn{font:500 12px "Be Vietnam Pro";color:var(--ink-2);background:transparent;border:1px solid var(--line-strong);border-radius:8px;padding:5px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.cbtn.ic{width:30px;justify-content:center;padding:5px 0}
+.cbtn.acc{background:var(--accent-wash);border-color:var(--accent);color:var(--ink)}
+.cbtn.fill{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+.cbtn .dots{display:inline-flex}.cbtn .dots b{width:9px;height:9px;border-radius:50%;margin-left:-3px;box-shadow:0 0 0 1.5px var(--surface)}
+.cbtn .cnt{font:600 10px "IBM Plex Mono";background:var(--accent-fill);color:var(--on-accent);border-radius:999px;padding:1px 6px}
+.muted{font-size:12px;color:var(--ink-3)}
+.race{display:flex;align-items:center;gap:10px}.race input{flex:1;accent-color:var(--accent)}
+/* tree table (T01, T02) */
+.tt-empty{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-bottom:10px}
+.tt-empty .ico{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:8px;color:var(--ink-3)}
+.formchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.fchip{font:500 12px "Be Vietnam Pro";color:var(--ink-2);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:5px 12px;cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tt-wrap{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tt-bar .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.tt-bar .grow{flex:1}
+.tt-search{display:flex;align-items:center;gap:6px;color:var(--ink-3);min-width:180px;flex:1}
+.tt-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:13px "Be Vietnam Pro";outline:none;padding:5px 0}
+.tbtn,.menu>summary{font:500 12px "Be Vietnam Pro";color:var(--ink-2);background:transparent;border:0;border-radius:6px;padding:5px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tbtn:hover,.menu>summary:hover{background:var(--surface-2);color:var(--ink)}
+.tbtn .k,.menu .k{font:500 10px "IBM Plex Mono";color:var(--ink-3)}
+.tbtn.warn{color:var(--clay)}
+.menu{position:relative}.menu>summary{list-style:none}.menu>summary::-webkit-details-marker{display:none}
+.menu[open]>summary{background:var(--accent-wash);color:var(--ink)}
+.pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:220px;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;box-shadow:var(--shadow-pop);padding:6px}
+.pop.right{left:auto;right:0}
+.pop .lab{font:500 10px "IBM Plex Mono";color:var(--ink-3);padding:6px 8px 4px}
+.pop button.opt{display:flex;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink-2);font:13px "Be Vietnam Pro";padding:6px 8px;border-radius:6px;cursor:pointer}
+.pop button.opt::before{content:"";width:12px;flex:none}
+.pop button.opt[aria-checked="true"]{color:var(--ink);font-weight:600}.pop button.opt[aria-checked="true"]::before{content:"✓";color:var(--accent)}
+.pop button.opt:hover{background:var(--surface-2)}
+.pop button.opt:disabled{opacity:.45;cursor:not-allowed}
+.pop .ext{font:11px "IBM Plex Mono";color:var(--ink-3);width:44px}
+.pop .tog{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:4px;padding:8px;font-size:12px;color:var(--ink-2)}
+.pop .note{font-size:11px;color:var(--ink-3);padding:2px 8px 4px}
+.pop code{display:block;font:11px "IBM Plex Mono";background:var(--surface-2);border-radius:6px;padding:8px;color:var(--ink-2);white-space:pre-wrap;word-break:break-all}
+.tt-scroll{max-height:440px;overflow:auto}
+.tt-cap{font-size:12px;color:var(--ink-3);padding:6px 12px;border-bottom:1px solid var(--line);background:var(--accent-wash)}.tt-cap b{color:var(--ink)}
+.pop.wide{display:grid;grid-template-columns:170px 210px 210px;gap:2px 8px;min-width:0;max-width:calc(100vw - 40px)}
+@media (max-width:720px){.pop.wide{grid-template-columns:1fr;width:min(300px,calc(100vw - 40px));max-height:60vh;overflow:auto}}
+table.tt{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px}
+.tt th,.tt td{height:38px;padding:0 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface)}
+.tt thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);font:500 10.5px "IBM Plex Mono";color:var(--ink-3)}
+.tt .c0{position:sticky;left:0;z-index:1;border-right:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;max-width:var(--c0w,280px);min-width:var(--c0w,280px)}
+.tt thead .c0{z-index:3}
+.tt tbody tr:hover td{background:var(--row-hover)}
+.tt td.num{font:13px "IBM Plex Mono";font-variant-numeric:tabular-nums;text-align:right;min-width:88px}
+.tt td.neg{color:var(--down)}
+.tt .name{display:flex;align-items:center;gap:6px;min-width:0}
+.tt .name span.t{overflow:hidden;text-overflow:ellipsis}
+.tt .leaf .t{font-weight:500}.tt .grp .t{font-weight:600}
+.tt .lvl0.grp .t{font-weight:600}
+.tt .caret{border:0;background:none;color:var(--ink-3);cursor:pointer;width:16px;padding:0;font-size:10px;transition:transform .15s}
+.tt .caret[aria-expanded="false"]{transform:rotate(-90deg)}
+.tt .guide{width:12px;height:19px;border-left:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);margin-top:-19px;flex:none}
+.tt .cnt{font:500 10px "IBM Plex Mono";color:var(--ink-3);background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.tt input[type=checkbox]{accent-color:var(--accent-fill);width:15px;height:15px;margin:0 6px 0 0;cursor:pointer;flex:none}
+.tt .chk-pad{width:21px;flex:none}
+.tt mark{background:var(--accent-wash);color:var(--ink);border-radius:2px}
+.rsz{position:absolute;right:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:4}
+.rsz::after{content:"";position:absolute;left:3px;top:10px;bottom:10px;border-left:2px solid var(--line-strong)}
+.fs-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:10px 2px;margin-right:20px;color:var(--ink-2);font:500 13px "Be Vietnam Pro";border-bottom:2px solid transparent;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px;margin-bottom:6px}
+.seg button{border:0;background:none;border-radius:999px;padding:4px 14px;font:500 12px "Be Vietnam Pro";color:var(--ink-3);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+/* cycle monitor T03 */
+.cm-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.cm-sum button{display:inline-flex;align-items:center;gap:6px;font:500 12px "Be Vietnam Pro";color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.cm-sum button b{font:600 12px "IBM Plex Mono";color:var(--ink)}
+.cm-sum button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-wash)}
+.cm-legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:11px;color:var(--ink-3);padding:8px 12px;border-bottom:1px solid var(--line)}
+.cm-legend .o{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink-3);display:inline-block;vertical-align:-1px}
+.cm-legend .d{width:9px;height:9px;border-radius:50%;background:var(--ink);display:inline-block;vertical-align:-1px}
+.cm-legend .ramp{display:inline-flex;gap:2px;vertical-align:-2px}.cm-legend .ramp i{width:9px;height:11px;border-radius:2px}
+table.cm{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.cm th{position:sticky;top:0;z-index:1;font:500 10px "IBM Plex Mono";color:var(--ink-3);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.cm td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle;background:var(--surface)}
+.cm tr.row{cursor:pointer}.cm tr.row:hover td{background:var(--row-hover)}
+.cm tr.row[aria-expanded="true"] td{background:var(--accent-wash)}
+.cm tr.cat td{background:var(--surface-2);font:500 10px "IBM Plex Mono";color:var(--ink-3);padding:6px 12px}
+.cm .nm{font-weight:600}.cm .sub{font:10px "IBM Plex Mono";color:var(--ink-3)}
+.cm .chg{font:600 12px "IBM Plex Mono";white-space:nowrap}.cm .chg small{display:block;font:400 10px "Be Vietnam Pro";color:var(--ink-3)}
+.cm .pctl{font:500 10px "IBM Plex Mono";color:var(--ink-3);text-align:center;margin-top:2px}
+.cm .rng .tr{min-width:140px}
+.cm .detail td{background:var(--surface-2);padding:12px}
+.cm .dgrid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center}
+.cm .dstats{display:grid;grid-template-columns:auto auto;gap:4px 12px;font-size:12px;color:var(--ink-3)}.cm .dstats b{font:500 12px "IBM Plex Mono";color:var(--ink);text-align:right}
+@media (max-width:720px){.cm .dgrid{grid-template-columns:1fr}.cm .hide-sm{display:none}}
+/* K01 stat row */
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:16px 20px;background:var(--surface)}
+.s-lab{font-size:13px;color:var(--ink-2)}.s-lab span{font:400 12px "IBM Plex Mono";color:var(--ink-3);margin-left:6px}
+.s-val{font:500 30px/1.15 "IBM Plex Mono";font-variant-numeric:tabular-nums;margin:12px 0 8px}.s-val small{font-size:13px;color:var(--ink-3);margin-left:4px}
+.s-chg{font:500 12px "IBM Plex Mono"}.s-chg span{font:400 12px "Be Vietnam Pro";color:var(--ink-3);margin-left:4px}
+.s-chg.up{color:var(--up)}.s-chg.dn{color:var(--down)}
+@media (max-width:720px){.stat-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.s-val{font-size:24px}}
+/* L01–L08 layout wireframes */
+.lay{display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,2fr);gap:24px;align-items:start}
+.wf{display:grid;gap:6px;height:320px;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.wf>div{border:1px solid var(--line-strong);border-radius:4px;background:var(--surface-2);font:11px/1.35 "Be Vietnam Pro";color:var(--ink-3);padding:6px 8px;position:relative;overflow:hidden;min-width:0;min-height:0}
+.wf .hd{background:transparent;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;color:var(--ink-2);padding-left:0}
+.wf .main{background:var(--accent-wash);border-color:var(--accent);color:var(--ink)}
+.wf .main svg{position:absolute;left:8px;right:8px;bottom:8px;width:calc(100% - 16px);height:55%}
+.wf .boxes{display:flex;gap:6px;background:transparent;border:0;padding:0}
+.wf .boxes i{flex:1;min-width:0;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface-2);font-style:normal;padding:4px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wf .rows{background-image:repeating-linear-gradient(to bottom,transparent 0 15px,var(--line) 15px 16px);background-position:0 24px}
+.wf .filter{background:transparent;border-style:dashed}
+.wf .nav{background:var(--surface)}
+.wf .text{background:transparent;border-color:transparent;background-image:repeating-linear-gradient(to bottom,transparent 0 9px,var(--line-strong) 9px 10px);background-position:0 22px}
+.anat{font-size:13px;color:var(--ink-2)}
+.anat .q{font:500 15px/1.4 Spectral,serif;color:var(--ink);margin:0 0 8px}
+.anat ol{margin:0 0 12px;padding-left:18px}.anat li{margin:2px 0}
+.anat dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:12px}.anat dt{color:var(--ink-3)}.anat dd{margin:0}
+.anat code{font:12px "IBM Plex Mono";color:var(--accent)}
+@media (max-width:720px){.lay{grid-template-columns:1fr}.wf{height:280px;padding:8px;gap:4px}.wf>div{font-size:10px;padding:4px 6px}}
+.out{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line-strong);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:24px;border-radius:10px}
+.out code{font:12px "IBM Plex Mono";color:var(--accent);flex:1;min-width:0;overflow-wrap:anywhere}
+/* icons: lucide, 16px, stroke 1.5, text-role colour */
+svg.lucide{width:16px;height:16px;stroke-width:1.5;flex:none;vertical-align:-3px}
+.tbtn svg.lucide,.menu>summary svg.lucide,.cbtn svg.lucide,.tt-search svg.lucide{color:var(--ink-3)}
+.menu>summary .chev{width:14px;height:14px}
+.tt .caret svg.lucide{width:14px;height:14px}
+button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Design reference · DESIGN-SPEC.md</div>
+      <h1>Gallery dữ liệu</h1>
+      <p class="lead">Biểu đồ, bảng và layout dashboard cho dữ liệu kinh tế. Bấm <b>Chọn</b> trên các mẫu bạn muốn, rồi copy prompt ở cuối trang gửi cho AI. Nút <b>Prompt</b> trên từng thẻ copy prompt đầy đủ để vẽ lại mẫu đó, có hoặc không dùng ECharts.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Kiểu prompt" id="pmode" style="margin:0"><button data-m="echarts" aria-pressed="true">Có ECharts</button><button data-m="nodep" aria-pressed="false">Không dependency</button></div>
+    <button class="btn" id="theme"><i data-lucide="sun-moon" aria-hidden="true"></i>Giao diện</button>
+  </header>
+
+  <div class="filters" role="group" aria-label="Lọc">
+    <button class="chip" data-f="all" aria-pressed="true">Tất cả</button>
+    <button class="chip" data-f="trend" aria-pressed="false">Xu hướng</button>
+    <button class="chip" data-f="compare" aria-pressed="false">So sánh</button>
+    <button class="chip" data-f="compose" aria-pressed="false">Cơ cấu</button>
+    <button class="chip" data-f="position" aria-pressed="false">Vị trí / phân phối</button>
+    <button class="chip" data-f="kpi" aria-pressed="false">KPI / mini</button>
+    <button class="chip" data-f="table" aria-pressed="false">Bảng</button>
+    <button class="chip" data-f="layout" aria-pressed="false">Layout</button>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <article class="card wide" data-id="C01" data-f="trend">
+      <div class="card-hd"><span class="id">C01</span><div><h3>Lead line + area + mốc "1y ago"</h3><p>Chỉ báo chính, 1 series dài. Điểm cuối nhấn mạnh.</p></div><span class="tag">A · SVG-style</span></div>
+      <div class="body"><div class="chart" id="c01"></div></div>
+      <div class="card-ft"><span>Dùng cho: GDP growth, CPI, lãi suất dài hạn</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C02" data-f="trend">
+      <div class="card-hd"><span class="id">C02</span><div><h3>Step line (bậc thang)</h3><p>Giá trị thay đổi rời rạc theo quyết định.</p></div><span class="tag">A</span></div>
+      <div class="body"><div class="chart" id="c02"></div></div>
+      <div class="card-ft"><span>Lãi suất điều hành, tỷ lệ DTBB</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C03" data-f="trend compare">
+      <div class="card-hd"><span class="id">C03</span><div><h3>Multi-line so sánh</h3><p>Nhiều chỉ tiêu tick từ bảng → nhiều đường.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c03"></div></div>
+      <div class="card-ft"><span>Lãi suất các kỳ hạn, tỷ giá</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card wide" data-id="K01" data-f="kpi">
+      <div class="card-hd"><span class="id">K01</span><div><h3>Hàng thẻ số liệu</h3><p>Thẻ số liệu chỉ gồm nhãn, con số và thay đổi kèm mốc so sánh. Không icon, không sparkline. 3–4 thẻ một hàng, cao bằng nhau.</p></div><span class="tag">Unslop</span></div>
+      <div class="body"><div class="stat-row">
+        <div class="stat"><div class="s-lab">Tăng trưởng GDP <span>Q3/2026</span></div><div class="s-val">7,4<small>%</small></div><div class="s-chg up">▲ +0,6 pp <span>so với Q2/2026</span></div></div>
+        <div class="stat"><div class="s-lab">CPI <span>10/2026</span></div><div class="s-val">3,2<small>%</small></div><div class="s-chg dn">▼ −0,1 pp <span>so với tháng trước</span></div></div>
+        <div class="stat"><div class="s-lab">Tăng trưởng tín dụng <span>10/2026</span></div><div class="s-val">15,1<small>%</small></div><div class="s-chg up">▲ +0,4 pp <span>so với tháng trước</span></div></div>
+        <div class="stat"><div class="s-lab">Tỷ giá USD/VND <span>30/11/2026</span></div><div class="s-val">25.420</div><div class="s-chg dn">▲ +0,3% <span>so với đầu năm</span></div></div>
+      </div></div>
+      <div class="card-ft"><span>Đầu trang Overview, Profile, Brief</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C04" data-f="kpi trend">
+      <div class="card-hd"><span class="id">C04</span><div><h3>Sparkline · đường</h3><p>Dùng trong hàng của danh sách / bảng theo dõi. Không gắn vào thẻ số liệu (xem K01).</p></div><span class="tag">A</span></div>
+      <div class="body">
+        <div class="kpi-top"><div><div class="kpi-title">CPI inflation</div><div class="kpi-sub">Headline, year on year</div></div><span class="date">Oct 2026</span></div>
+        <div class="kpi-row"><div class="kpi-val">4.1<span class="unit">%</span></div><div class="delta up">▲ +0.36 pp<small>vs previous month</small></div></div>
+        <div class="chart spark" id="c04"></div>
+      </div>
+      <div class="card-ft"><span>Source: FRED</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C05" data-f="kpi compare">
+      <div class="card-hd"><span class="id">C05</span><div><h3>Sparkline · cột</h3><p>Cột trung tính, cột cuối mang màu nhấn. Chỉ dùng trong hàng danh sách.</p></div><span class="tag">A</span></div>
+      <div class="body">
+        <div class="kpi-top"><div><div class="kpi-title">Core CPI</div><div class="kpi-sub">Excluding food &amp; energy</div></div><span class="date">Oct 2026</span></div>
+        <div class="kpi-row"><div class="kpi-val">2.9<span class="unit">%</span></div><div class="delta up">▲ +0.3 pp<small>vs previous month</small></div></div>
+        <div class="chart spark" id="c05"></div>
+      </div>
+      <div class="card-ft"><span>Source: FRED</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C06" data-f="kpi compare">
+      <div class="card-hd"><span class="id">C06</span><div><h3>Sparkline · cột âm dương</h3><p>Dòng chảy có thể âm: xanh lá ↑ / cam đất ↓. Chỉ dùng trong hàng danh sách.</p></div><span class="tag">A</span></div>
+      <div class="body">
+        <div class="kpi-top"><div><div class="kpi-title">Jobs added</div><div class="kpi-sub">Non-farm payrolls, per month</div></div><span class="date">Oct 2026</span></div>
+        <div class="kpi-row"><div class="kpi-val">+165<span class="unit">k</span></div><div class="delta up">▲ +0.56%<small>year on year</small></div></div>
+        <div class="chart spark" id="c06"></div>
+      </div>
+      <div class="card-ft"><span>Cán cân thương mại, FDI ròng</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C07" data-f="kpi trend">
+      <div class="card-hd"><span class="id">C07</span><div><h3>Sparkline · miền tách quanh 0</h3><p>Dao động quanh mốc: trên 0 xanh lá, dưới 0 cam đất. Chỉ dùng trong hàng danh sách.</p></div><span class="tag">A</span></div>
+      <div class="body">
+        <div class="kpi-top"><div><div class="kpi-title">Economic activity (CFNAI)</div><div class="kpi-sub">3-month average, 0 = trend</div></div><span class="date">Oct 2026</span></div>
+        <div class="kpi-row"><div class="kpi-val">−0.05<span class="unit">pts</span></div><div class="delta dn">▼ −0.06 pts<small>vs previous month</small></div></div>
+        <div class="chart spark" id="c07"></div>
+      </div>
+      <div class="card-ft"><span>PMI − 50, output gap</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card wide" data-id="C08" data-f="compare">
+      <div class="card-hd"><span class="id">C08</span><div><h3>Đường cong lợi suất: hiện tại vs 1 năm trước + cột thay đổi</h3><p>2 đường theo kỳ hạn + bar chart chênh lệch bên dưới + panel term spread.</p></div><span class="tag">A</span></div>
+      <div class="body c08-body" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:16px">
+        <div><div class="chart" id="c08"></div><div class="chart sm" id="c08b" style="height:110px"></div></div>
+        <div style="background:var(--surface-2);border-radius:8px;padding:14px">
+          <span class="date" style="border:1px solid var(--line-strong)">Near flat</span>
+          <p style="font-size:13px;color:var(--ink-2)">Barely any term spread — the market is not pricing strong growth.</p>
+          <div class="eyebrow" style="margin:10px 0 6px">Term spreads</div>
+          <div class="spread"><span>10Y−2Y</span><div class="tr"><span style="left:50%;width:14%;background:var(--pos)"></span></div><b>+0.24</b></div>
+          <div class="spread"><span>10Y−3M</span><div class="tr"><span style="left:50%;width:30%;background:var(--pos)"></span></div><b>+0.51</b></div>
+          <div class="spread"><span>2Y−3M</span><div class="tr"><span style="left:38%;width:12%;background:var(--neg)"></span></div><b>−0.21</b></div>
+        </div>
+      </div>
+      <div class="card-ft"><span>Lợi suất TPCP theo kỳ hạn, biểu lãi suất theo kỳ hạn gửi</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C09" data-f="compose">
+      <div class="card-hd"><span class="id">C09</span><div><h3>Stacked column</h3><p>Cơ cấu theo nguồn qua các quý.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c09"></div></div>
+      <div class="card-ft"><span>Thu nhập theo nguồn, GDP theo ngành</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C10" data-f="compose trend">
+      <div class="card-hd"><span class="id">C10</span><div><h3>Stacked column + đường tổng</h3><p>Cơ cấu + tổng có chấm trên đỉnh.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c10"></div></div>
+      <div class="card-ft"><span>Dư nợ theo ngành, tổng tài sản</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C11" data-f="compare trend">
+      <div class="card-hd"><span class="id">C11</span><div><h3>Grouped column + line trục phải (%)</h3><p>2 giá trị tuyệt đối + 1 tỷ lệ.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c11"></div></div>
+      <div class="card-ft"><span>Lợi nhuận + ROE, cho vay/huy động + tăng trưởng</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C12" data-f="compare">
+      <div class="card-hd"><span class="id">C12</span><div><h3>Horizontal bar list</h3><p>Xếp hạng, số đếm bên phải.</p></div><span class="tag">A · HTML</span></div>
+      <div class="body" id="c12"></div>
+      <div class="card-ft"><span>Top ngành, top tỉnh, số bảng theo nhóm</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C13" data-f="compose">
+      <div class="card-hd"><span class="id">C13</span><div><h3>Donut + tổng ở giữa</h3><p>Ít nhóm (≤5), thang tím tuần tự.</p></div><span class="tag">A</span></div>
+      <div class="body"><div class="chart" id="c13"></div></div>
+      <div class="card-ft"><span>Tần suất dữ liệu, cơ cấu tiền gửi</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C14" data-f="position compose kpi">
+      <div class="card-hd"><span class="id">C14</span><div><h3>Read-out: thanh 100% + range sliders</h3><p>Tóm tắt hướng thay đổi của N chỉ báo.</p></div><span class="tag">A · HTML</span></div>
+      <div class="body">
+        <div class="stack"><span style="flex:11;background:var(--pos)"></span><span style="flex:.4;background:var(--mid)"></span><span style="flex:6;background:var(--neg)"></span></div>
+        <div class="legend"><span><i class="sw" style="background:var(--pos)"></i>Rising <b class="mono">11</b></span><span><i class="sw" style="background:var(--mid)"></i>Unchanged <b class="mono">0</b></span><span><i class="sw" style="background:var(--neg)"></i>Falling <b class="mono">6</b></span></div>
+        <div style="font-size:12px;font-weight:600;color:var(--ink-2);margin:14px 0 4px">At the top of their recent range</div>
+        <div class="rs-row">Federal debt<div class="rs"><i style="left:98%"></i></div></div>
+        <div class="rs-row">10-year Treasury yield<div class="rs"><i style="left:66%"></i></div></div>
+        <div style="font-size:12px;font-weight:600;color:var(--ink-2);margin:10px 0 4px">At the bottom of their recent range</div>
+        <div class="rs-row">Median CPI<div class="rs"><i style="left:3%"></i></div></div>
+      </div>
+      <div class="card-ft"><span>Trang tổng quan quốc gia / ngành</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card wide" data-id="C15" data-f="table position">
+      <div class="card-hd"><span class="id">C15</span><div><h3>Cycle monitor: range bar + heat strip 12 kỳ</h3><p>Vòng = 1 năm trước, chấm = mới nhất; dải 12 ô tô theo ngũ phân vị.</p></div><span class="tag">A · HTML table</span></div>
+      <div class="body" style="overflow-x:auto"><table id="c15"><thead><tr><th>Indicator</th><th class="num">Latest</th><th>Position in its range</th><th>Last 12 readings</th></tr></thead><tbody></tbody></table></div>
+      <div class="card-ft"><span>Bảng theo dõi chu kỳ nhiều chỉ báo</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card wide" data-id="C16" data-f="table position compare">
+      <div class="card-hd"><span class="id">C16</span><div><h3>Heat table (tô nền ô theo +/−)</h3><p>Bảng số có nền xanh/đỏ 4 mức theo độ lớn thay đổi.</p></div><span class="tag">A/B · HTML table</span></div>
+      <div class="body" style="overflow-x:auto"><table class="heatcell" id="c16"></table></div>
+      <div class="card-ft"><span>Tăng trưởng YoY theo tháng × chỉ tiêu</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card wide" data-id="C17" data-f="trend compare">
+      <div class="card-hd"><span class="id">C17</span><div><h3>Explorer: spline nhiều chỉ tiêu + số cuối + toolbar</h3><p>Kiểu biểu đồ trang dữ liệu Vietcombank: tick dòng trong bảng → thêm đường; nhãn giá trị cuối cùng màu series; tooltip theo điểm.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body">
+        <div class="ctool">
+          <button class="cbtn acc"><i data-lucide="chart-line" aria-hidden="true"></i>So sánh dữ liệu <i class="dots"><b style="background:var(--c1)"></b><b style="background:var(--c2)"></b><b style="background:var(--c3)"></b></i><span class="cnt">3</span><i data-lucide="chevron-down" class="chev" aria-hidden="true"></i></button>
+          <span class="muted">Khoảng thời gian:</span><button class="cbtn">3 năm<i data-lucide="chevron-down" class="chev" aria-hidden="true"></i></button>
+          <span style="flex:1"></span>
+          <button class="cbtn ic" aria-label="Toàn màn hình"><i data-lucide="maximize-2" aria-hidden="true"></i></button><button class="cbtn ic" aria-label="Tải ảnh"><i data-lucide="image-down" aria-hidden="true"></i></button><button class="cbtn ic" aria-label="Nhúng"><i data-lucide="code" aria-hidden="true"></i></button>
+          <button class="cbtn"><i data-lucide="bookmark" aria-hidden="true"></i>Lưu biểu đồ</button><button class="cbtn fill"><i data-lucide="share-2" aria-hidden="true"></i>Chia sẻ biểu đồ</button>
+        </div>
+        <div class="chart" id="c17" style="height:280px"></div>
+      </div>
+      <div class="card-ft"><span>Trang chi tiết 1 bảng dữ liệu: lãi suất, tỷ giá, giá hàng hóa</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C18" data-f="compare">
+      <div class="card-hd"><span class="id">C18</span><div><h3>So sánh cùng kỳ (cạnh nhau)</h3><p>Trục x = tháng T1–T12, mỗi năm một cột.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c18"></div></div>
+      <div class="card-ft"><span>Mùa vụ: xuất khẩu, bán lẻ, CPI theo tháng</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C19" data-f="compare">
+      <div class="card-hd"><span class="id">C19</span><div><h3>Đua cột (bar race) + play</h3><p>Thanh ngang xếp hạng chạy theo thời gian.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c19" style="height:190px"></div>
+        <div class="race"><button class="cbtn ic" id="c19play" aria-label="Phát"><i data-lucide="play" aria-hidden="true"></i></button><input type="range" id="c19t" min="0" max="11" value="11" aria-label="Thời điểm"><span class="mono" id="c19lab" style="font-size:11px;color:var(--ink-3)"></span></div></div>
+      <div class="card-ft"><span>Xếp hạng ngân hàng, tỉnh, mặt hàng</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C20" data-f="compose">
+      <div class="card-hd"><span class="id">C20</span><div><h3>Cột chồng 100%</h3><p>Tỷ trọng, mọi cột cao bằng nhau.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c20"></div></div>
+      <div class="card-ft"><span>Cơ cấu tiền gửi, cơ cấu xuất khẩu</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C21" data-f="trend compose">
+      <div class="card-hd"><span class="id">C21</span><div><h3>Miền (area chồng)</h3><p>Đường có tô nền, cộng dồn.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c21"></div></div>
+      <div class="card-ft"><span>Tổng phương tiện thanh toán, dư nợ theo kỳ hạn</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C22" data-f="compare compose">
+      <div class="card-hd"><span class="id">C22</span><div><h3>So sánh cùng kỳ (xếp chồng)</h3><p>Mỗi năm một cột, cộng dồn T1→T12; năm hiện tại dừng ở tháng mới nhất.</p></div><span class="tag">B · ECharts</span></div>
+      <div class="body"><div class="chart" id="c22"></div></div>
+      <div class="card-ft"><span>Lũy kế: xuất khẩu, FDI, thu ngân sách theo năm</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card" data-id="C23" data-f="compose">
+      <div class="card-hd"><span class="id">C23</span><div><h3>Waterfall · cầu nối</h3><p>Từ giá trị đầu đến giá trị cuối qua từng yếu tố cộng / trừ.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c23" style="height:240px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Waterfall Chart · Dùng cho: cầu nối lợi nhuận, đóng góp tăng trưởng GDP</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C24" data-f="compare">
+      <div class="card-hd"><span class="id">C24</span><div><h3>Cột ngang âm dương</h3><p>Xếp theo giá trị, nhãn ở đầu cột.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c24" style="height:240px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Bar Chart with Negative Value · Dùng cho: cán cân thương mại theo đối tác, dòng vốn ròng</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card wide" data-id="C25" data-f="trend">
+      <div class="card-hd"><span class="id">C25</span><div><h3>Nến + MA + khối lượng</h3><p>Giá ngày, đường MA20 mang màu nhấn, khối lượng ở lưới dưới. Kéo để dịch, Ctrl + cuộn để zoom.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c25" style="height:320px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Basic Candlestick · ShangHai Index · Dùng cho: tab Kỹ thuật của hồ sơ cổ phiếu</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card wide" data-id="C38" data-f="trend">
+      <div class="card-hd"><span class="id">C38</span><div><h3>Trong phiên có nghỉ trưa</h3><p>Trục thời gian cắt khoảng 11:30–13:00 (axis breaks, ECharts 6). Đường tham chiếu trung tính.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c38" style="height:260px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Intraday Chart with Breaks · Dùng cho: giá / chỉ số trong phiên HOSE, HNX</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C26" data-f="trend">
+      <div class="card-hd"><span class="id">C26</span><div><h3>Dự báo + khoảng tin cậy</h3><p>Thực tế nét liền, dự báo nét đứt, dải 80% mờ.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c26" style="height:240px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Confidence Band · Dùng cho: dự báo GDP, CPI, tín dụng</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C36" data-f="compare position">
+      <div class="card-hd"><span class="id">C36</span><div><h3>Khoảng dự báo theo tổ chức</h3><p>Thanh = thấp–cao, chấm = dự báo chính, vạch màu nhấn = mục tiêu.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c36" style="height:240px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Error Bar on Cartesian · Dùng cho: đồng thuận dự báo, khoảng giá mục tiêu</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C27" data-f="position">
+      <div class="card-hd"><span class="id">C27</span><div><h3>Bong bóng + đường hồi quy</h3><p>Mỗi tỉnh một bong bóng (kích thước = dân số); một tỉnh trọng tâm mang màu nhấn.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c27" style="height:260px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Life Expectancy and GDP · Linear Regression · Dùng cho: so sánh tỉnh, doanh nghiệp theo 2 chỉ số</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C28" data-f="position">
+      <div class="card-hd"><span class="id">C28</span><div><h3>Boxplot theo kỳ</h3><p>Phân phối giữa các ngân hàng; kỳ mới nhất mang màu nhấn, điểm ngoại lai riêng.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c28" style="height:240px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Boxplot Light Velocity · Dùng cho: lãi suất huy động giữa các ngân hàng, P/E theo ngành</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C37" data-f="position">
+      <div class="card-hd"><span class="id">C37</span><div><h3>Histogram</h3><p>Phân phối của một tiêu chí; vùng đang lọc mang màu nhấn.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c37" style="height:220px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Histogram with Custom Series · Dùng cho: Screener (L07), phân phối tăng trưởng doanh nghiệp</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card wide" data-id="C29" data-f="position trend">
+      <div class="card-hd"><span class="id">C29</span><div><h3>Lịch nhiệt theo ngày</h3><p>Mỗi ô một phiên; thang trung tính → teal.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c29" style="height:210px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Calendar Heatmap · Dùng cho: giá trị giao dịch, số phiên tăng giá, dòng tiền khối ngoại</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C30" data-f="position">
+      <div class="card-hd"><span class="id">C30</span><div><h3>Ma trận tương quan</h3><p>Âm: cam đất, dương: teal, 0: trung tính; số trong ô.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c30" style="height:280px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Correlation Matrix (Heatmap) · Dùng cho: quan hệ giữa các chỉ báo vĩ mô</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C31" data-f="compose">
+      <div class="card-hd"><span class="id">C31</span><div><h3>Treemap 2 cấp</h3><p>Diện tích = quy mô; nhóm trọng tâm mang màu nhấn, nhóm khác trung tính.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c31" style="height:260px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: How $3.7 Trillion is Spent · Dùng cho: cơ cấu chi ngân sách, vốn hóa theo ngành</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C32" data-f="compose">
+      <div class="card-hd"><span class="id">C32</span><div><h3>Sankey · dòng chảy</h3><p>Nguồn → đích; luồng lấy màu nguồn ở độ mờ thấp.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c32" style="height:260px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Basic Sankey · Dùng cho: xuất khẩu theo mặt hàng → thị trường, nguồn thu → chi</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C33" data-f="compare">
+      <div class="card-hd"><span class="id">C33</span><div><h3>Bump · thứ hạng</h3><p>Thứ hạng qua các năm; một thực thể trọng tâm, còn lại trung tính.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c33" style="height:240px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Bump Chart (Ranking) · Dùng cho: xếp hạng tổng tài sản, thị phần</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C34" data-f="trend">
+      <div class="card-hd"><span class="id">C34</span><div><h3>Đường + giai đoạn + sự kiện</h3><p>Vùng nền trung tính đánh dấu giai đoạn, vạch dọc đánh dấu sự kiện.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c34" style="height:240px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Area Pieces · Line with Marklines · Dùng cho: chu kỳ chính sách, suy thoái, mốc sự kiện</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card wide" data-id="C35" data-f="trend">
+      <div class="card-hd"><span class="id">C35</span><div><h3>Chuỗi dài + thanh zoom</h3><p>Gần 3.000 phiên, lấy mẫu LTTB. Kéo thanh dưới để chọn khoảng, Ctrl + cuộn để zoom.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c35" style="height:280px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Large scale area chart · DataZoom · Dùng cho: tỷ giá, giá vàng, chỉ số theo ngày</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C39" data-f="compose">
+      <div class="card-hd"><span class="id">C39</span><div><h3>Cây hướng tâm</h3><p>Cấu trúc phân cấp nhiều nhánh. Nút trọng tâm mang màu nhấn, còn lại trung tính. Nhãn nhóm trung gian ẩn để khỏi chồng chữ, hiện khi rê chuột.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c39" style="height:320px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Radial Tree · Dùng cho: hệ thống tổ chức tín dụng, cơ cấu tập đoàn, phân ngành</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C40" data-f="kpi position">
+      <div class="card-hd"><span class="id">C40</span><div><h3>Gauge tiến độ</h3><p>Một mục tiêu duy nhất: cung mảnh, không kim, con số ở giữa kèm mốc so sánh.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c40" style="height:220px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Progress Gauge · Dùng cho: tín dụng so với chỉ tiêu, giải ngân đầu tư công</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card wide" data-id="C41" data-f="table compare">
+      <div class="card-hd"><span class="id">C41</span><div><h3>Matrix · tiêu đề phân cấp</h3><p>Hệ tọa độ matrix của ECharts 6: cột năm › quý, dòng khu vực › ngành, ô tô theo thang màu nhấn.</p></div><span class="tag">ECharts 6</span></div>
+      <div class="body"><div class="chart" id="c41" style="height:300px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Matrix · Heatmap · Dùng cho: tăng trưởng GDP theo ngành × quý, lãi suất theo kỳ hạn × ngân hàng</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C42" data-f="position" data-gl="1">
+      <div class="card-hd"><span class="id">C42</span><div><h3>Scatter 3D</h3><p>Ba chỉ số cùng lúc. Kéo để xoay. Chỉ dùng khi chiều thứ ba thật sự cần; mặc định nên dùng C27.</p></div><span class="tag">ECharts GL</span></div>
+      <div class="body"><div class="chart" id="c42" style="height:300px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Scatter3D · Dùng cho: NIM × ROE × nợ xấu theo ngân hàng</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C43" data-f="compare">
+      <div class="card-hd"><span class="id">C43</span><div><h3>Radar · so với trung vị ngành</h3><p>Một đối tượng (màu nhấn) so với một mốc (nét đứt). Không quá 2 đa giác. Hiệu quả chi phí = 100 − CIR.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c43" style="height:280px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Basic Radar · Dùng cho: thẻ điểm ngân hàng, hồ sơ doanh nghiệp (L05)</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card" data-id="C44" data-f="trend compose">
+      <div class="card-hd"><span class="id">C44</span><div><h3>Miền chồng · tô mờ dần</h3><p>Mỗi lớp tô mờ dần theo chính màu của nó, không đổi sắc. Lớp trọng tâm ở dưới cùng, mang màu nhấn.</p></div><span class="tag">ECharts</span></div>
+      <div class="body"><div class="chart" id="c44" style="height:260px"></div></div>
+      <div class="card-ft"><span>Mẫu gốc: Gradient Stacked Area · Dùng cho: cơ cấu huy động theo kỳ hạn, dư nợ theo nhóm</span><button class="pick">Chọn</button></div>
+    </article>
+    <article class="card wide" data-id="T03" data-f="table position">
+      <div class="card-hd"><span class="id">T03</span><div><h3>Cycle monitor đầy đủ tùy chọn</h3><p>Mỗi chỉ báo đang ở đâu trong khoảng tham chiếu của chính nó. Vòng = mốc so sánh, chấm = mới nhất, dải ô = N kỳ gần nhất. Bấm một dòng để xem chi tiết.</p></div><span class="tag">A · HTML</span></div>
+      <div class="body"><div id="t03"></div></div>
+      <div class="card-ft"><span>Trang tổng quan vĩ mô: theo dõi chu kỳ nhiều chỉ báo</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card wide" data-id="T01" data-f="table">
+      <div class="card-hd"><span class="id">T01</span><div><h3>Bảng dữ liệu dạng cây + toolbar + vẽ biểu đồ</h3><p>Chỉ tiêu theo hàng, kỳ theo cột (mới nhất bên trái). Tick một chỉ tiêu để đưa lên biểu đồ phía trên.</p></div><span class="tag">B · HTML + ECharts</span></div>
+      <div class="body">
+        <div class="tt-empty" id="t01empty"><span class="ico"><i data-lucide="chart-line" aria-hidden="true"></i></span><div><b>Biểu đồ đang trống.</b> Tick một chỉ tiêu trong bảng bên dưới để vẽ.</div></div>
+        <div class="chart" id="t01chart" style="height:240px;display:none"></div>
+        <div class="formchips" id="t01forms" role="group" aria-label="Dạng số liệu">
+          <button class="fchip" aria-pressed="true" data-bank="0">Giá trị · Ngày (Vietcombank)</button>
+          <button class="fchip" aria-pressed="false" data-bank="1">Giá trị · Ngày (MB)</button>
+          <button class="fchip" aria-pressed="false" data-bank="2">Giá trị · Ngày (BIDV)</button>
+        </div>
+        <div id="t01"></div>
+      </div>
+      <div class="card-ft"><span>Trang chi tiết một bảng: lãi suất, tỷ giá, sản lượng theo mặt hàng</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <article class="card wide" data-id="T02" data-f="table">
+      <div class="card-hd"><span class="id">T02</span><div><h3>Báo cáo tài chính dạng cây (Năm / Quý)</h3><p>Tab báo cáo + chuyển kỳ + mở rộng / thu gọn tất cả; số âm màu đỏ; đơn vị ghi một lần.</p></div><span class="tag">B · HTML</span></div>
+      <div class="body">
+        <div class="fs-head">
+          <div class="tabs" role="tablist" id="t02tabs">
+            <button role="tab" aria-selected="true" data-k="bs">Cân đối kế toán</button>
+            <button role="tab" aria-selected="false" data-k="is">Kết quả kinh doanh</button>
+          </div>
+          <div class="seg" role="group" aria-label="Kỳ báo cáo" id="t02seg">
+            <button aria-pressed="true" data-p="Y">Năm</button><button aria-pressed="false" data-p="Q">Quý</button>
+          </div>
+        </div>
+        <div class="eyebrow" style="margin:10px 0 8px">Đơn vị: tỷ đồng</div>
+        <div id="t02"></div>
+      </div>
+      <div class="card-ft"><span>BCTC doanh nghiệp, ngân sách, cán cân thanh toán</span><button class="pick">Chọn</button></div>
+    </article>
+
+    <div id="layouts" style="display:contents"></div>
+  </div>
+
+  <div class="out">
+    <span class="eyebrow">Đã chọn</span>
+    <code id="out">Chưa chọn mẫu nào</code>
+    <button class="btn" id="copy">Copy prompt</button>
+  </div>
+</div>
+
+<dialog id="pdlg"><form method="dialog"><div class="pd-hd"><b>Prompt</b><p></p><button class="btn" value="close">Đóng</button></div><textarea readonly spellcheck="false"></textarea></form></dialog>
+<script>
+const $ = s => document.querySelector(s);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// lucide line icons; call icons() after any render that inserts ic() markup
+const ic = (n, cls = '') => `<i data-lucide="${n}"${cls ? ` class="${cls}"` : ''} aria-hidden="true"></i>`;
+const icons = () => window.lucide?.createIcons({ attrs: { 'stroke-width': 1.5 } });
+const Q = ['Q4/23','Q1/24','Q2/24','Q3/24','Q4/24','Q1/25','Q2/25','Q3/25','Q4/25','Q1/26','Q2/26','Q3/26'];
+const vn = (v, d = 1) => v.toLocaleString('vi-VN', { maximumFractionDigits: d });
+// deterministic mock data
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const walk = (n, start, vol) => { const a = [start]; for (let i = 1; i < n; i++) a.push(+(a[i-1] + (rnd() - .5) * vol).toFixed(2)); return a; };
+const months = n => Array.from({ length: n }, (_, i) => { const d = new Date(2022, i, 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; });
+
+const charts = [];
+function mk(id, optFn, renderer = 'svg') { const el = document.getElementById(id); const c = echarts.init(el, null, { renderer }); c._opt = optFn; charts.push(c); return c; }
+function base() {
+  return {
+    animation: false,
+    textStyle: { fontFamily: 'IBM Plex Mono, ui-monospace, monospace', color: css('--ink-3'), fontSize: 10 },
+    color: ['--c1','--c2','--c3','--c4','--c5','--c6','--c7'].map(css),
+    grid: { left: 40, right: 16, top: 16, bottom: 24 },
+    tooltip: { trigger: 'axis', backgroundColor: css('--surface'), borderColor: css('--line-strong'), borderWidth: 1,
+      textStyle: { color: css('--ink-2'), fontSize: 12, fontFamily: 'IBM Plex Mono' }, axisPointer: { type: 'line', lineStyle: { color: css('--line-strong') } } },
+  };
+}
+const xCat = (data, extra = {}) => ({ type: 'category', data, axisLine: { lineStyle: { color: css('--line-strong') } }, axisTick: { show: false }, axisLabel: { color: css('--ink-3') }, ...extra });
+const yVal = (extra = {}) => ({ type: 'value', splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { color: css('--ink-3') }, scale: true, ...extra });
+const areaFill = () => ({ color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: css('--fill-top') }, { offset: 1, color: css('--fill-bottom') }]) });
+const endDot = (data) => ({ data: [{ coord: [data.length - 1, data[data.length - 1]] }], symbol: 'circle', symbolSize: 10,
+  itemStyle: { color: css('--accent'), borderColor: css('--accent-wash'), borderWidth: 4 }, label: { show: false } });
+const spark = { grid: { left: 2, right: 6, top: 4, bottom: 2 }, tooltip: { show: false } };
+
+// C01 lead line
+const m48 = months(48), d01 = walk(48, 6, .8).map(v => Math.max(2, v));
+mk('c01', () => ({ ...base(), xAxis: xCat(m48, { boundaryGap: false, axisLabel: { color: css('--ink-3'), interval: 11, formatter: v => v.slice(0,4) } }), yAxis: yVal({ splitNumber: 4 }),
+  series: [{ type: 'line', data: d01, symbol: 'none', lineStyle: { width: 2, color: css('--accent') }, areaStyle: areaFill(),
+    markPoint: { data: [...endDot(d01).data.map(d => ({ ...d, symbolSize: 10, itemStyle: { color: css('--accent'), borderColor: css('--accent-wash'), borderWidth: 4 } })),
+      { coord: [35, d01[35]], symbolSize: 8, itemStyle: { color: css('--surface'), borderColor: css('--ink-3'), borderWidth: 1.5 } }], symbol: 'circle', label: { show: false } },
+    markLine: { symbol: 'none', silent: true, lineStyle: { color: css('--ink-3'), type: 'solid', width: 1 },
+      label: { formatter: '1y ago', color: css('--ink-3'), fontFamily: 'IBM Plex Mono', fontSize: 10 }, data: [{ xAxis: 35 }] } }] }));
+
+// C02 step
+const d02 = [4.5,4.5,4.5,4.5,4.25,4.25,4.25,4,4,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,4,4,4];
+mk('c02', () => ({ ...base(), xAxis: xCat(d02.map((_, i) => 'T' + (i + 1)), { boundaryGap: false }), yAxis: yVal({ splitNumber: 3 }),
+  series: [{ type: 'line', step: 'end', data: d02, symbol: 'none', lineStyle: { width: 2, color: css('--accent') }, areaStyle: areaFill(), markPoint: endDot(d02) }] }));
+
+// C03 multi-line (rates by term)
+const m24 = months(24); const terms = { '1 tháng': walk(24, 2.1, .15), '6 tháng': walk(24, 3.2, .15), '12 tháng': walk(24, 5.0, .15), '24 tháng': walk(24, 5.4, .15) };
+mk('c03', () => ({ ...base(), grid: { left: 36, right: 16, top: 30, bottom: 24 },
+  legend: { top: 0, left: 0, icon: 'rect', itemWidth: 8, itemHeight: 8, textStyle: { color: css('--ink-2'), fontSize: 11, fontFamily: 'Be Vietnam Pro' } },
+  tooltip: { ...base().tooltip, valueFormatter: v => vn(v, 2) + '%' },
+  xAxis: xCat(m24, { boundaryGap: false, axisLabel: { color: css('--ink-3'), interval: 5 } }), yAxis: yVal({ axisLabel: { color: css('--ink-3'), formatter: v => vn(v) + '%' } }),
+  series: Object.entries(terms).map(([name, data]) => ({ name, type: 'line', step: 'end', data, symbol: 'none', lineStyle: { width: 1.75 } })) }));
+
+// C04-C07 sparklines
+const d04 = walk(30, 3, .3);
+mk('c04', () => ({ ...base(), ...spark, xAxis: { type: 'category', show: false, boundaryGap: false, data: d04.map((_, i) => i) }, yAxis: { type: 'value', show: false, scale: true },
+  series: [{ type: 'line', data: d04, symbol: 'none', lineStyle: { width: 1.5, color: css('--accent') }, markPoint: { ...endDot(d04), symbolSize: 7, itemStyle: { color: css('--accent') } } }] }));
+const d05 = walk(24, 3, .15);
+mk('c05', () => ({ ...base(), ...spark, xAxis: { type: 'category', show: false, data: d05.map((_, i) => i) }, yAxis: { type: 'value', show: false, min: 2 },
+  series: [{ type: 'bar', barCategoryGap: '18%', data: d05.map((v, i) => ({ value: v, itemStyle: { color: css('--accent'), opacity: i === d05.length - 1 ? 1 : .35 } })) }] }));
+const d06 = walk(30, 50, 260).map(v => +(v - 40).toFixed(0));
+mk('c06', () => ({ ...base(), ...spark, xAxis: { type: 'category', show: false, data: d06.map((_, i) => i) }, yAxis: { type: 'value', show: false },
+  series: [{ type: 'bar', barCategoryGap: '25%', data: d06.map(v => ({ value: v, itemStyle: { color: v >= 0 ? css('--pos') : css('--neg') } })) }] }));
+const d07 = walk(40, .1, .35);
+mk('c07', () => ({ ...base(), ...spark, xAxis: { type: 'category', show: false, boundaryGap: false, data: d07.map((_, i) => i) }, yAxis: { type: 'value', show: false },
+  series: [
+    { type: 'line', data: d07.map(v => Math.max(0, v)), symbol: 'none', lineStyle: { width: 0 }, areaStyle: { color: css('--pos'), opacity: .55 } },
+    { type: 'line', data: d07.map(v => Math.min(0, v)), symbol: 'none', lineStyle: { width: 0 }, areaStyle: { color: css('--neg'), opacity: .55 } },
+    { type: 'line', data: d07, symbol: 'none', lineStyle: { width: 1.25, color: css('--ink-3') } }] }));
+
+// C08 yield curve
+const mat = ['1M','3M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'];
+const now = [4.25,4.32,4.42,4.55,4.6,4.62,4.63,4.72,4.84,5.27,5.23], ago = [4.05,3.95,3.8,3.62,3.42,3.45,3.53,3.78,4.0,4.6,4.66];
+mk('c08', () => ({ ...base(), legend: { show: false }, xAxis: xCat(mat, { boundaryGap: false }), yAxis: yVal({ splitNumber: 3 }),
+  series: [
+    { name: 'Hiện tại', type: 'line', data: now, symbol: 'circle', symbolSize: 6, lineStyle: { width: 2, color: css('--accent') }, itemStyle: { color: css('--accent') } },
+    { name: '1 năm trước', type: 'line', data: ago, symbol: 'none', lineStyle: { width: 1.5, color: css('--past') }, areaStyle: { color: css('--fill-top'), opacity: .5 } }] }));
+mk('c08b', () => ({ ...base(), grid: { left: 40, right: 16, top: 16, bottom: 6 }, xAxis: xCat(mat, { axisLabel: { show: false } }), yAxis: yVal({ show: false, scale: false }),
+  series: [{ type: 'bar', barWidth: '45%', data: now.map((v, i) => +(v - ago[i]).toFixed(2)), itemStyle: { color: css('--pos'), borderRadius: [2,2,0,0] },
+    label: { show: true, position: 'top', color: css('--ink-3'), fontSize: 9, formatter: p => (p.value > 0 ? '+' : '') + p.value } }] }));
+
+// C09 stacked column
+const st = { 'Lãi thuần': walk(12, 8, 1.2), 'Dịch vụ': walk(12, 2.2, .4), 'Ngoại hối': walk(12, .5, .2), 'Khác': walk(12, .8, .3) };
+const ecTip = () => ({ ...base().tooltip, axisPointer: { type: 'shadow', shadowStyle: { color: css('--surface-2'), opacity: .6 } }, valueFormatter: v => vn(v) + ' N tỷ' });
+const legendTop = () => ({ top: 0, left: 0, icon: 'rect', itemWidth: 8, itemHeight: 8, textStyle: { color: css('--ink-2'), fontSize: 11, fontFamily: 'Be Vietnam Pro' } });
+mk('c09', () => ({ ...base(), grid: { left: 36, right: 12, top: 30, bottom: 24 }, legend: legendTop(), tooltip: ecTip(),
+  xAxis: xCat(Q), yAxis: yVal({ scale: false, axisLabel: { color: css('--ink-3'), formatter: v => v + ' N' } }),
+  series: Object.entries(st).map(([name, data]) => ({ name, type: 'bar', stack: 's', barMaxWidth: 18, data: data.map(v => Math.max(.1, v)) })) }));
+
+// C10 stacked + total line
+const sec = { 'Bất động sản': walk(12, 200, 15), 'Sản xuất': walk(12, 160, 12), 'Thương mại': walk(12, 60, 6), 'Cá nhân': walk(12, 40, 5), 'Khác': walk(12, 30, 4) };
+const tot = Q.map((_, i) => Object.values(sec).reduce((s, a) => s + a[i], 0));
+mk('c10', () => ({ ...base(), grid: { left: 36, right: 12, top: 48, bottom: 24 }, legend: legendTop(), tooltip: ecTip(),
+  xAxis: xCat(Q), yAxis: yVal({ scale: false }),
+  series: [...Object.entries(sec).map(([name, data]) => ({ name, type: 'bar', stack: 's', barMaxWidth: 18, data })),
+    { name: 'Tổng', type: 'line', data: tot, symbol: 'circle', symbolSize: 4, lineStyle: { width: 1.5, color: css('--accent') }, itemStyle: { color: css('--accent') }, z: 5 }] }));
+
+// C11 grouped + right-axis line
+const lt = walk(12, 6, .8), ln = walk(12, 4.5, .6), roe = walk(12, 15, 1);
+mk('c11', () => ({ ...base(), grid: { left: 40, right: 36, top: 30, bottom: 24 }, legend: legendTop(), tooltip: { ...ecTip(), valueFormatter: undefined },
+  xAxis: xCat(Q), yAxis: [yVal({ scale: false, axisLabel: { color: css('--ink-3'), formatter: v => v + ' N' } }), yVal({ scale: false, splitLine: { show: false }, axisLabel: { color: css('--ink-3'), formatter: '{value}%' } })],
+  series: [{ name: 'LN trước thuế', type: 'bar', barMaxWidth: 14, data: lt }, { name: 'LNST', type: 'bar', barMaxWidth: 14, data: ln },
+    { name: 'ROE', type: 'line', yAxisIndex: 1, data: roe, symbol: 'circle', symbolSize: 4, lineStyle: { width: 2, color: css('--c3') }, itemStyle: { color: css('--c3') } }] }));
+
+// C13 donut
+mk('c13', () => ({ ...base(), tooltip: { trigger: 'item', backgroundColor: css('--surface'), borderColor: css('--line-strong'), textStyle: { color: css('--ink-2'), fontSize: 12 } },
+  legend: { orient: 'vertical', right: 0, top: 'middle', icon: 'rect', itemWidth: 8, itemHeight: 8, textStyle: { color: css('--ink-2'), fontSize: 11, fontFamily: 'Be Vietnam Pro' } },
+  title: { text: '270', subtext: 'DATA TABLES', left: '30%', top: '38%', textAlign: 'center',
+    textStyle: { color: css('--ink'), fontFamily: 'IBM Plex Mono', fontSize: 22, fontWeight: 500 }, subtextStyle: { color: css('--ink-3'), fontFamily: 'IBM Plex Mono', fontSize: 9 } },
+  series: [{ type: 'pie', radius: ['58%', '78%'], center: ['31%', '50%'], padAngle: 1.5, label: { show: false },
+    color: ['--accent', '--mid', '--past', '--line-strong'].map(css), // leading share in accent, the rest neutral steps
+    data: [{ name: 'Daily', value: 50 }, { name: 'Monthly', value: 139 }, { name: 'Quarterly', value: 67 }, { name: 'Annual', value: 14 }] }] }));
+
+// C12 bar list (HTML)
+const groups = [['04','Labour',30],['13','Real estate',26],['02','Manufacturing',25],['17','Leading indicators',22],['14','Energy',19],['05','Consumption',17]];
+$('#c12').innerHTML = groups.map(([i, n, v]) => `<div class="hbar"><span class="mono" style="color:var(--ink-3);font-size:10px">${i}</span><span>${n}</span><span class="b" style="width:${v / 30 * 100}%"></span><span class="num">${v}</span></div>`).join('');
+
+// C15 cycle monitor (HTML)
+const qv = v => ['--q0','--q1','--q2','--q3','--q4'][Math.min(4, Math.floor(v * 5))];
+const rows = [['Lãi suất điều hành','11/2026','4,5','%',3.75,4.5,4.0,4.5],['CPI','10/2026','3,2','%',2.3,4.9,2.9,3.2],['Tăng trưởng tín dụng','10/2026','15,1','%',9.8,16,13.0,15.1],['PMI','11/2026','49,6','',46.1,54.7,51.2,49.6]];
+$('#c15 tbody').innerHTML = rows.map(([n, d, v, u, lo, hi, ago, last]) => {
+  const p = x => ((x - lo) / (hi - lo) * 100).toFixed(1); const rising = last >= ago; const a = Math.min(p(ago), p(last)), b = Math.max(p(ago), p(last));
+  const strip = walk(12, .5, .3).map(x => `<b style="background:var(${qv(Math.min(.99, Math.max(0, x)))})"></b>`).join('');
+  return `<tr><td><b>${n}</b><div class="mono" style="font-size:10px;color:var(--ink-3)">${d}</div></td><td class="num">${v}<span class="unit">${u}</span></td>
+  <td><div class="rng"><span>${vn(lo, 2)}</span><div class="tr"><span class="seg" style="left:${a}%;width:${b - a}%;background:var(${rising ? '--pos' : '--neg'})"></span><span class="ring" style="left:${p(ago)}%"></span><span class="dot" style="left:${p(last)}%"></span></div><span>${vn(hi, 2)}</span></div></td>
+  <td><div class="heat">${strip}</div></td></tr>`; }).join('');
+
+// C16 heat table (HTML)
+const hm = ['T6','T7','T8','T9','T10','T11'], hr = ['Sản xuất công nghiệp','Bán lẻ','Xuất khẩu','Nhập khẩu','Vốn FDI giải ngân'];
+const shade = v => { const k = Math.min(4, Math.ceil(Math.abs(v) / 4)); return k === 0 ? 'transparent' : `var(--${v >= 0 ? 'pos' : 'neg'}-${k})`; };
+$('#c16').innerHTML = `<thead><tr><th>Chỉ tiêu (YoY %)</th>${hm.map(m => `<th class="num">${m}</th>`).join('')}</tr></thead><tbody>` +
+  hr.map(r => `<tr><td>${r}</td>${hm.map(() => { const v = +((rnd() - .3) * 24).toFixed(1); return `<td class="num" style="background:${shade(v)};color:${v < 0 ? 'var(--down)' : 'var(--ink)'}">${v > 0 ? '+' : ''}${vn(v)}</td>`; }).join('')}</tr>`).join('') + '</tbody>';
+
+
+// C17 explorer (Vietcombank page): smooth lines, last-value labels, item tooltip
+const ex = () => base().color; // lead series = accent, the rest quiet (§2.2)
+const m36 = months(36).map(m => m.slice(5) + '-' + m.slice(0, 4));
+const exData = { '1 tháng': walk(36, 2, .12), '12 tháng': walk(36, 4.8, .2), '24 tháng': walk(36, 5, .22) };
+mk('c17', () => ({ ...base(), color: ex(), grid: { left: 32, right: 40, top: 24, bottom: 48 },
+  legend: { bottom: 0, icon: 'rect', itemWidth: 14, itemHeight: 6, textStyle: { color: css('--ink-2'), fontSize: 11, fontFamily: 'Be Vietnam Pro' } },
+  graphic: [{ type: 'text', right: 8, top: 0, style: { text: 'Website dữ liệu kinh tế · watermark', fill: css('--ink-3'), font: '10px IBM Plex Mono', opacity: .6 } }],
+  tooltip: { trigger: 'item', backgroundColor: css('--surface'), borderColor: css('--line-strong'), textStyle: { color: css('--ink-2'), fontSize: 12 },
+    formatter: p => `<div style="font:11px IBM Plex Mono;color:${css('--ink-3')}">${p.name}</div>${p.marker} VN - Lãi suất tiết kiệm ${p.seriesName} <b style="font-family:IBM Plex Mono;margin-left:12px">${vn(p.value, 2)}</b>` },
+  xAxis: xCat(m36, { boundaryGap: false, axisLabel: { color: css('--ink-3'), interval: 2 } }), yAxis: yVal({ scale: false, min: 1 }),
+  series: Object.entries(exData).map(([name, data]) => ({ name, type: 'line', smooth: .5, data, symbol: 'circle', symbolSize: 6, showSymbol: false, lineStyle: { width: 1.75 },
+    endLabel: { show: true, formatter: p => vn(p.value, 1), fontFamily: 'IBM Plex Mono', fontSize: 10, color: 'inherit' } })) }));
+
+// C18 same-period comparison: x = month, one bar per year
+const yrs = { 2024: walk(12, 1.8, .15), 2025: walk(12, 1.7, .15), 2026: walk(12, 2.1, .1) };
+mk('c18', () => ({ ...base(), color: ex(), grid: { left: 32, right: 12, top: 16, bottom: 44 },
+  legend: { bottom: 0, icon: 'rect', itemWidth: 10, itemHeight: 6, textStyle: { color: css('--ink-2'), fontSize: 11 } },
+  tooltip: { ...base().tooltip, axisPointer: { type: 'shadow', shadowStyle: { color: css('--surface-2'), opacity: .6 } } },
+  xAxis: xCat(Array.from({ length: 12 }, (_, i) => 'T' + (i + 1))), yAxis: yVal(),
+  series: Object.entries(yrs).map(([name, data]) => ({ name, type: 'bar', barMaxWidth: 10, barGap: '15%', data })) }));
+
+// C19 bar race with play / scrub
+const raceNames = ['Vietcombank', 'BIDV', 'MB', 'Techcombank', 'VPBank'];
+const raceData = raceNames.map((_, k) => walk(12, 4 + k * .3, .4));
+const c19 = mk('c19', () => { const t = +$('#c19t').value; $('#c19lab').textContent = 'T' + (t + 1) + '/2026';
+  const rows = raceNames.map((n, k) => ({ n, v: raceData[k][t], k })).sort((a, b) => a.v - b.v);
+  return { ...base(), grid: { left: 84, right: 40, top: 4, bottom: 20 }, tooltip: { show: false },
+    xAxis: { type: 'value', max: 7, splitLine: { show: false }, axisLabel: { color: css('--ink-3') } },
+    yAxis: { type: 'category', data: rows.map(r => r.n), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css('--ink-2'), fontFamily: 'Be Vietnam Pro', fontSize: 11 }, animationDuration: 300, animationDurationUpdate: 300 },
+    series: [{ type: 'bar', realtimeSort: false, barWidth: 14, data: rows.map(r => ({ value: r.v, itemStyle: { color: r.n === 'Vietcombank' ? css('--accent') : css('--mid') } })), // focus entity leads, others neutral
+      label: { show: true, position: 'right', fontFamily: 'IBM Plex Mono', fontSize: 10, color: css('--ink-2'), formatter: p => vn(p.value, 1) } }] }; });
+$('#c19t').oninput = () => c19.setOption(c19._opt());
+let raceTimer = null;
+const setPlay = on => { $('#c19play').innerHTML = ic(on ? 'pause' : 'play'); $('#c19play').setAttribute('aria-label', on ? 'Tạm dừng' : 'Phát'); icons(); };
+$('#c19play').onclick = () => { if (raceTimer) { clearInterval(raceTimer); raceTimer = null; setPlay(false); return; }
+  setPlay(true); $('#c19t').value = 0;
+  raceTimer = setInterval(() => { const el = $('#c19t'); if (+el.value >= 11) { clearInterval(raceTimer); raceTimer = null; setPlay(false); return; } el.value = +el.value + 1; c19.setOption(c19._opt()); }, 600); };
+
+// C20 100% stacked column
+const sh = { 'Không kỳ hạn': walk(12, 20, 2), 'Dưới 12 tháng': walk(12, 45, 3), 'Trên 12 tháng': walk(12, 35, 3) };
+const shTot = Q.map((_, i) => Object.values(sh).reduce((a, d) => a + d[i], 0));
+mk('c20', () => ({ ...base(), grid: { left: 36, right: 12, top: 30, bottom: 24 }, legend: legendTop(), tooltip: { ...ecTip(), valueFormatter: v => vn(v) + '%' },
+  xAxis: xCat(Q), yAxis: yVal({ scale: false, max: 100, axisLabel: { color: css('--ink-3'), formatter: '{value}%' } }),
+  series: Object.entries(sh).map(([name, d]) => ({ name, type: 'bar', stack: 's', barMaxWidth: 18, data: d.map((v, i) => +(v / shTot[i] * 100).toFixed(1)) })) }));
+
+// C21 stacked area
+const ar = { 'M0': walk(24, 2, .1), 'Tiền gửi KKH': walk(24, 3, .15), 'Tiền gửi có KH': walk(24, 8, .3) };
+mk('c21', () => ({ ...base(), grid: { left: 36, right: 12, top: 30, bottom: 24 }, legend: legendTop(), tooltip: { ...base().tooltip, valueFormatter: v => vn(v) + ' N tỷ' },
+  xAxis: xCat(m24, { boundaryGap: false, axisLabel: { color: css('--ink-3'), interval: 5 } }), yAxis: yVal({ scale: false }),
+  series: Object.entries(ar).map(([name, data]) => ({ name, type: 'line', stack: 'a', smooth: .3, symbol: 'none', lineStyle: { width: 1.25 }, areaStyle: { opacity: .55 }, data })) }));
+
+
+// C22 same-period stacked: x = year, segments = months (cumulative), current year partial
+const ytd = { 2024: walk(12, 30, 4), 2025: walk(12, 33, 4), 2026: walk(10, 36, 4) };
+const mNames = Array.from({ length: 12 }, (_, i) => 'T' + (i + 1));
+mk('c22', () => { const ramp = ['--q0','--q1','--q2','--q3','--q4'].map(css);
+  return { ...base(), grid: { left: 40, right: 56, top: 16, bottom: 24 },
+    tooltip: { trigger: 'item', backgroundColor: css('--surface'), borderColor: css('--line-strong'), textStyle: { color: css('--ink-2'), fontSize: 12 },
+      formatter: p => `${p.name} · ${p.seriesName}<b style="font-family:IBM Plex Mono;margin-left:10px">${vn(p.value)} tỷ USD</b>` },
+    xAxis: xCat(Object.keys(ytd)), yAxis: yVal({ scale: false }),
+    series: mNames.map((m, i) => ({ name: m, type: 'bar', stack: 'y', barWidth: '42%',
+      itemStyle: { color: echarts.color.lerp(i / 11, ramp), borderColor: css('--surface'), borderWidth: 1 },
+      data: Object.values(ytd).map(d => d[i] ?? null),
+      // year total printed above the last segment of each column
+      label: { show: true, position: 'top', fontFamily: 'IBM Plex Mono', fontSize: 10, color: css('--ink-2'),
+        formatter: p => { const d = ytd[p.name]; return i === d.length - 1 ? vn(d.reduce((a, b) => a + b, 0), 0) + (d.length < 12 ? ` (T${d.length})` : '') : ''; } } })) }; });
+
+
+
+// ---------- C23–C38: single charts adapted from the ECharts examples (one accent per chart, §1b) ----------
+seed = 900;
+const nrm = () => (rnd() + rnd() + rnd() + rnd() - 2) / .58; // ~N(0,1)
+const itemTip = () => ({ trigger: 'item', backgroundColor: css('--surface'), borderColor: css('--line-strong'), textStyle: { color: css('--ink-2'), fontSize: 12 } });
+
+// C23 waterfall
+const wfCats = ['LNTT 2025', 'Lãi thuần', 'Dịch vụ', 'Chi phí', 'Dự phòng', 'Khác', 'LNTT 2026'], wfSteps = [4.2, 1.1, -1.8, -0.9, 0.4];
+const wf = (() => { const base = [0], val = [27.5], kind = ['total']; let r = 27.5;
+  wfSteps.forEach(d => { if (d >= 0) { base.push(r); val.push(d); r += d; kind.push('up'); } else { r += d; base.push(r); val.push(-d); kind.push('down'); } });
+  base.push(0); val.push(+r.toFixed(1)); kind.push('end'); return { base, val, kind }; })();
+mk('c23', () => ({ ...base(), grid: { left: 36, right: 8, top: 20, bottom: 36 },
+  tooltip: { ...base().tooltip, axisPointer: { type: 'shadow', shadowStyle: { color: css('--surface-2'), opacity: .6 } },
+    formatter: ps => { const i = ps[0].dataIndex, k = wf.kind[i]; return `${wfCats[i]}<br><b style="font-family:IBM Plex Mono">${k === 'down' ? '−' : k === 'up' ? '+' : ''}${vn(wf.val[i])} nghìn tỷ</b>`; } },
+  xAxis: xCat(wfCats, { axisLabel: { color: css('--ink-3'), interval: 0, fontSize: 10, width: 46, overflow: 'break' } }), yAxis: yVal({ scale: false }),
+  series: [{ type: 'bar', stack: 'w', data: wf.base, itemStyle: { color: 'transparent' }, emphasis: { disabled: true }, tooltip: { show: false } },
+    { type: 'bar', stack: 'w', barWidth: '56%', data: wf.val.map((v, i) => ({ value: v, itemStyle: { color: { total: css('--past'), end: css('--accent'), up: css('--pos'), down: css('--neg') }[wf.kind[i]], borderRadius: 2 } })),
+      label: { show: true, position: 'top', fontFamily: 'IBM Plex Mono', fontSize: 10, color: css('--ink-2'), formatter: p => { const k = wf.kind[p.dataIndex]; return (k === 'up' ? '+' : k === 'down' ? '−' : '') + vn(p.value); } } }] }));
+
+// C24 diverging horizontal bars
+const tb24 = [['Trung Quốc', -71], ['Hàn Quốc', -27.4], ['ASEAN', -4.5], ['Nhật Bản', 2.1], ['EU', 31.2], ['Hoa Kỳ', 98.3]];
+mk('c24', () => ({ ...base(), grid: { left: 72, right: 40, top: 8, bottom: 24 }, tooltip: { ...itemTip(), formatter: p => `${p.name}: <b>${vn(p.value)} tỷ USD</b>` },
+  xAxis: { type: 'value', splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { color: css('--ink-3') } },
+  yAxis: { type: 'category', data: tb24.map(d => d[0]), axisTick: { show: false }, axisLine: { lineStyle: { color: css('--line-strong') } }, axisLabel: { color: css('--ink-2'), fontFamily: 'Be Vietnam Pro', fontSize: 11 } },
+  series: [{ type: 'bar', barWidth: 14, data: tb24.map(([, v]) => ({ value: v, itemStyle: { color: v >= 0 ? css('--pos') : css('--neg'), borderRadius: 2 }, label: { position: v >= 0 ? 'right' : 'left' } })),
+    label: { show: true, fontFamily: 'IBM Plex Mono', fontSize: 10, color: css('--ink-2'), formatter: p => (p.value > 0 ? '+' : '') + vn(p.value) } }] }));
+
+// C25 candlestick + MA + volume
+const k25 = (() => { const out = []; let px = 18500, t = Date.UTC(2026, 6, 1);
+  while (out.length < 100) { const d = new Date(t); t += 864e5; if ([0, 6].includes(d.getUTCDay())) continue;
+    const o = px, c = Math.max(1000, o * (1 + nrm() * .016 + .0012)), h = Math.max(o, c) * (1 + rnd() * .008), l = Math.min(o, c) * (1 - rnd() * .008), r50 = x => Math.round(x / 50) * 50;
+    out.push({ d: d.toISOString().slice(5, 10).split('-').reverse().join('/'), o: r50(o), c: r50(c), l: r50(l), h: r50(h), v: Math.round(4 + rnd() * 9 + Math.abs(c - o) / 60) }); px = c; }
+  return out; })();
+const ma = n => k25.map((_, i) => i < n - 1 ? null : Math.round(k25.slice(i - n + 1, i + 1).reduce((a, b) => a + b.c, 0) / n));
+mk('c25', () => ({ ...base(), animation: false, axisPointer: { link: [{ xAxisIndex: 'all' }], lineStyle: { color: css('--line-strong') } },
+  legend: { top: 0, left: 0, icon: 'rect', itemWidth: 10, itemHeight: 3, textStyle: { color: css('--ink-2'), fontSize: 11 }, data: ['MA20', 'MA5'] },
+  grid: [{ left: 56, right: 16, top: 28, height: '58%' }, { left: 56, right: 16, top: '78%', height: '14%' }],
+  tooltip: { ...base().tooltip, trigger: 'axis', axisPointer: { type: 'cross', label: { backgroundColor: css('--ink-3') } },
+    formatter: ps => { const i = ps[0].dataIndex, b = k25[i]; return `${b.d}<br>Mở ${vn(b.o, 0)} · Cao ${vn(b.h, 0)}<br>Thấp ${vn(b.l, 0)} · Đóng <b>${vn(b.c, 0)}</b><br>KL ${vn(b.v, 1)} tr cp`; } },
+  xAxis: [xCat(k25.map(b => b.d), { boundaryGap: true, axisLabel: { color: css('--ink-3'), hideOverlap: true } }), xCat(k25.map(b => b.d), { gridIndex: 1, axisLabel: { show: false }, axisLine: { show: false } })],
+  yAxis: [yVal({ axisLabel: { color: css('--ink-3'), formatter: v => vn(v, 0) } }), { gridIndex: 1, type: 'value', splitNumber: 1, axisLabel: { show: false }, splitLine: { show: false } }],
+  dataZoom: [{ type: 'inside', xAxisIndex: [0, 1], start: 35, end: 100, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, preventDefaultMouseMove: false }],
+  series: [{ name: 'Giá', type: 'candlestick', data: k25.map(b => [b.o, b.c, b.l, b.h]), barMaxWidth: 8,
+      itemStyle: { color: css('--pos'), color0: css('--neg'), borderColor: css('--pos'), borderColor0: css('--neg') } },
+    { name: 'MA20', type: 'line', data: ma(20), showSymbol: false, smooth: true, lineStyle: { width: 1.75, color: css('--accent') }, itemStyle: { color: css('--accent') } },
+    { name: 'MA5', type: 'line', data: ma(5), showSymbol: false, smooth: true, lineStyle: { width: 1, color: css('--past') }, itemStyle: { color: css('--past') } },
+    { name: 'KL', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: k25.map(b => ({ value: b.v, itemStyle: { color: b.c >= b.o ? css('--pos') : css('--neg'), opacity: .45 } })) }] }));
+
+// C38 intraday with lunch break (ECharts 6 axis breaks)
+const day = '2026-11-30', tsAt = (h, m) => Date.parse(`${day}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+07:00`);
+const ref38 = 20150;
+const p38 = (() => { const out = []; let v = ref38;
+  for (let t = tsAt(9, 0); t <= tsAt(14, 45); t += 60e3) { if (t > tsAt(11, 30) && t < tsAt(13, 0)) continue; v = Math.max(ref38 * .93, Math.min(ref38 * 1.07, v + nrm() * 22 + 2.2)); out.push([t, Math.round(v / 50) * 50]); }
+  return out; })();
+mk('c38', () => ({ ...base(), grid: { left: 56, right: 56, top: 16, bottom: 28 },
+  tooltip: { ...base().tooltip, formatter: ps => { const [t, v] = ps[0].value; const d = new Date(t); return `${String((d.getUTCHours() + 7) % 24).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}<br><b style="font-family:IBM Plex Mono">${vn(v, 0)}</b> (${v >= ref38 ? '+' : ''}${vn((v / ref38 - 1) * 100, 2)}%)`; } },
+  xAxis: { type: 'time', min: tsAt(9, 0), max: tsAt(14, 45), axisLine: { lineStyle: { color: css('--line-strong') } }, axisTick: { show: false }, splitLine: { show: false },
+    axisLabel: { color: css('--ink-3'), formatter: '{HH}:{mm}', hideOverlap: true },
+    breaks: [{ start: tsAt(11, 30), end: tsAt(13, 0), gap: 0 }], breakArea: { show: true, itemStyle: { color: css('--surface-2'), borderColor: css('--line-strong'), opacity: 1 } } },
+  yAxis: yVal({ axisLabel: { color: css('--ink-3'), formatter: v => vn(v, 0) } }),
+  series: [{ type: 'line', data: p38, showSymbol: false, lineStyle: { width: 1.5, color: css('--accent') }, areaStyle: areaFill(),
+    markLine: { symbol: 'none', silent: true, lineStyle: { color: css('--ink-3'), type: 'dashed', width: 1 }, label: { formatter: 'TC ' + vn(ref38, 0), color: css('--ink-3'), fontFamily: 'IBM Plex Mono', fontSize: 10, position: 'insideEndTop' }, data: [{ yAxis: ref38 }] } }] }));
+
+// C26 forecast + confidence band
+const q26 = []; for (let y = 2022; y <= 2027; y++) for (let q = 1; q <= 4; q++) q26.push(`Q${q}/${String(y).slice(2)}`);
+const act26 = [5.1, 7.8, 13.7, 5.9, 3.4, 4.3, 5.5, 6.7, 5.9, 7.1, 7.4, 7.6, 6.9, 8.0, 8.2, 7.4, 7.0, 7.6, 7.4];
+const f0 = act26.length - 1, fc26 = [7.4, 7.3, 7.5, 7.2, 7.0, 7.1], spread = i => .35 + i * .28;
+const pad = (arr, at) => q26.map((_, i) => i < at || i >= at + arr.length ? '-' : arr[i - at]);
+mk('c26', () => ({ ...base(), grid: { left: 32, right: 12, top: 30, bottom: 24 },
+  legend: { ...legendTop(), data: ['Thực tế', 'Dự báo', 'Khoảng 80%'] },
+  tooltip: { ...base().tooltip, formatter: ps => { const i = ps[0].dataIndex, a = act26[i], k = i - f0; return `${q26[i]}<br>` + (a != null && i <= f0 ? `Thực tế <b>${vn(a)}%</b>` : `Dự báo <b>${vn(fc26[k])}%</b><br>80%: ${vn(fc26[k] - spread(k))} – ${vn(fc26[k] + spread(k))}%`); } },
+  xAxis: xCat(q26, { boundaryGap: false, axisLabel: { color: css('--ink-3'), interval: 3 } }), yAxis: yVal({ scale: false, min: 0, max: 15 }),
+  series: [{ name: 'Thực tế', type: 'line', data: pad(act26, 0), showSymbol: false, lineStyle: { width: 2, color: css('--accent') }, itemStyle: { color: css('--accent') } },
+    { name: 'Dự báo', type: 'line', data: pad(fc26, f0), showSymbol: false, lineStyle: { width: 2, type: 'dashed', color: css('--accent') }, itemStyle: { color: css('--accent') } },
+    { name: 'lower', type: 'line', stack: 'band', data: pad(fc26.map((v, i) => v - spread(i)), f0), lineStyle: { opacity: 0 }, showSymbol: false, tooltip: { show: false } },
+    { name: 'Khoảng 80%', type: 'line', stack: 'band', data: pad(fc26.map((_, i) => 2 * spread(i)), f0), lineStyle: { opacity: 0 }, showSymbol: false, areaStyle: { color: css('--fill-top'), opacity: 1 }, itemStyle: { color: css('--fill-top') } }] }));
+
+// C36 forecast ranges by institution
+const orgs = [['UOB', 6.4, 6.9, 7.3], ['Standard Chartered', 6.6, 7.0, 7.4], ['HSBC', 6.5, 7.1, 7.6], ['ADB', 6.3, 6.8, 7.2], ['IMF', 6.1, 6.6, 7.0], ['World Bank', 6.2, 6.8, 7.1], ['Chính phủ', 7.5, 8.0, 8.3]];
+mk('c36', () => ({ ...base(), grid: { left: 8, right: 24, top: 12, bottom: 24, containLabel: true },
+  tooltip: { ...itemTip(), formatter: p => { const o = orgs[p.dataIndex]; return `${o[0]}<br>Dự báo <b>${vn(o[2])}%</b> · khoảng ${vn(o[1])}–${vn(o[3])}%`; } },
+  xAxis: { type: 'value', min: 5.5, max: 9, splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { color: css('--ink-3'), formatter: v => vn(v) + '%' } },
+  yAxis: { type: 'category', data: orgs.map(o => o[0]), axisTick: { show: false }, axisLine: { lineStyle: { color: css('--line-strong') } }, axisLabel: { color: css('--ink-2'), fontFamily: 'Be Vietnam Pro', fontSize: 11 } },
+  series: [{ type: 'custom', encode: { x: [1, 2], y: 0 }, data: orgs.map((o, i) => [i, o[1], o[3]]), tooltip: { show: false },
+      renderItem: (params, api) => { const y = api.value(0), lo = api.coord([api.value(1), y]), hi = api.coord([api.value(2), y]), st = { stroke: css('--mid'), lineWidth: 2 };
+        return { type: 'group', children: [{ type: 'line', shape: { x1: lo[0], y1: lo[1], x2: hi[0], y2: hi[1] }, style: st },
+          { type: 'line', shape: { x1: lo[0], y1: lo[1] - 5, x2: lo[0], y2: lo[1] + 5 }, style: st }, { type: 'line', shape: { x1: hi[0], y1: hi[1] - 5, x2: hi[0], y2: hi[1] + 5 }, style: st }] }; } },
+    { type: 'scatter', data: orgs.map(o => [o[2], o[0]]), symbolSize: 9, itemStyle: { color: css('--ink') }, z: 3,
+      markLine: { symbol: 'none', silent: true, lineStyle: { color: css('--accent'), width: 1.5 }, label: { formatter: 'Mục tiêu 8%', color: css('--accent'), fontSize: 10, fontFamily: 'IBM Plex Mono' }, data: [{ xAxis: 8 }] } }] }));
+
+// C27 bubble + regression
+const prov = ['Hà Nội', 'TP.HCM', 'Hải Phòng', 'Đà Nẵng', 'Cần Thơ', 'Bắc Ninh', 'Bình Dương', 'Đồng Nai', 'Quảng Ninh', 'Thanh Hóa', 'Nghệ An', 'Hải Dương', 'Hưng Yên', 'Vĩnh Phúc', 'Thái Nguyên', 'Bắc Giang', 'Long An', 'Bà Rịa - Vũng Tàu', 'Khánh Hòa', 'Lâm Đồng', 'Đắk Lắk', 'Gia Lai', 'Quảng Nam', 'Bình Định', 'Kiên Giang', 'An Giang', 'Tiền Giang', 'Đồng Tháp', 'Cà Mau', 'Phú Thọ', 'Nam Định', 'Thái Bình', 'Ninh Bình'];
+const bub = prov.map(n => { const x = 45 + rnd() * 190, y = 3 + x * .025 + nrm() * 1.6; return { n, x: +x.toFixed(0), y: +y.toFixed(1), pop: +(0.8 + rnd() * (['Hà Nội', 'TP.HCM'].includes(n) ? 9 : 2.6)).toFixed(1) }; });
+const reg = (() => { const n = bub.length, mx = bub.reduce((a, b) => a + b.x, 0) / n, my = bub.reduce((a, b) => a + b.y, 0) / n;
+  const k = bub.reduce((a, b) => a + (b.x - mx) * (b.y - my), 0) / bub.reduce((a, b) => a + (b.x - mx) ** 2, 0); return x => my + k * (x - mx); })();
+mk('c27', () => ({ ...base(), grid: { left: 40, right: 16, top: 24, bottom: 36 },
+  tooltip: { ...itemTip(), formatter: p => p.seriesIndex ? '' : `${p.data.name}<br>GRDP/người ${vn(p.value[0], 0)} tr · tăng ${vn(p.value[1])}% · ${vn(p.data.pop)} tr dân` },
+  xAxis: { type: 'value', name: 'GRDP/người (triệu đồng)', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: css('--ink-3'), fontSize: 10 }, splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { color: css('--ink-3') } },
+  yAxis: { type: 'value', name: 'Tăng trưởng (%)', nameTextStyle: { color: css('--ink-3'), fontSize: 10, align: 'left' }, splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { color: css('--ink-3') } },
+  series: [{ type: 'scatter', data: bub.map(b => ({ name: b.n, pop: b.pop, value: [b.x, b.y], itemStyle: { color: b.n === 'Bắc Ninh' ? css('--accent') : css('--mid'), opacity: b.n === 'Bắc Ninh' ? 1 : .75 },
+      label: b.n === 'Bắc Ninh' ? { show: true, formatter: '{b}', position: 'top', color: css('--ink'), fontSize: 11 } : undefined })), symbolSize: (_, p) => Math.sqrt(p.data.pop) * 8 },
+    { type: 'line', data: [[40, reg(40)], [240, reg(240)]], showSymbol: false, silent: true, lineStyle: { color: css('--ink-3'), type: 'dashed', width: 1 } }] }));
+
+// C28 boxplot by period
+const qb = ['Q2/25', 'Q3/25', 'Q4/25', 'Q1/26', 'Q2/26', 'Q3/26'];
+const quart = a => { const s = [...a].sort((x, y) => x - y), q = f => { const i = (s.length - 1) * f, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
+  const q1 = q(.25), q3 = q(.75), iqr = q3 - q1, inn = s.filter(v => v >= q1 - 1.5 * iqr && v <= q3 + 1.5 * iqr);
+  return { box: [inn[0], q1, q(.5), q3, inn.at(-1)].map(v => +v.toFixed(2)), out: s.filter(v => !inn.includes(v)) }; };
+const bx = qb.map((_, i) => quart(Array.from({ length: 30 }, (_, k) => +(5.2 - i * .12 + nrm() * .35 + (k === 3 ? 1.4 : 0)).toFixed(2))));
+mk('c28', () => ({ ...base(), grid: { left: 36, right: 12, top: 16, bottom: 24 }, tooltip: { ...itemTip(), formatter: p => p.seriesType === 'boxplot' ? `${p.name}<br>Thấp ${vn(p.value[1], 2)} · Q1 ${vn(p.value[2], 2)}<br>Trung vị <b>${vn(p.value[3], 2)}%</b><br>Q3 ${vn(p.value[4], 2)} · Cao ${vn(p.value[5], 2)}` : `Ngoại lai ${vn(p.value[1], 2)}%` },
+  xAxis: xCat(qb), yAxis: yVal({ axisLabel: { color: css('--ink-3'), formatter: v => vn(v) + '%' } }),
+  series: [{ type: 'boxplot', boxWidth: [8, 22], data: bx.map((b, i) => ({ value: b.box, itemStyle: { color: i === qb.length - 1 ? css('--accent-wash') : css('--surface-2'), borderColor: i === qb.length - 1 ? css('--accent') : css('--ink-3'), borderWidth: 1.25 } })) },
+    { type: 'scatter', data: bx.flatMap((b, i) => b.out.map(v => [i, v])), symbolSize: 5, itemStyle: { color: css('--ink-3') } }] }));
+
+// C37 histogram with selected range
+const h37 = Array.from({ length: 1612 }, () => Math.max(-40, Math.min(59.9, 8 + nrm() * 17)));
+const bins = Array.from({ length: 20 }, (_, i) => -40 + i * 5), cnt = bins.map(b => h37.filter(v => v >= b && v < b + 5).length), inSel = b => b >= 10 && b < 30;
+mk('c37', () => ({ ...base(), grid: { left: 36, right: 8, top: 28, bottom: 24 },
+  graphic: [{ type: 'text', left: 40, top: 4, style: { text: `Đang lọc 10–30%: ${vn(bins.reduce((a, b, i) => a + (inSel(b) ? cnt[i] : 0), 0), 0)} / ${vn(h37.length, 0)} DN`, fill: css('--ink-2'), font: '11px IBM Plex Mono' } }],
+  tooltip: { ...base().tooltip, axisPointer: { type: 'shadow', shadowStyle: { color: css('--surface-2'), opacity: .6 } }, formatter: ps => `${ps[0].name}% → ${+ps[0].name + 5}%<br><b>${ps[0].value}</b> doanh nghiệp` },
+  xAxis: xCat(bins.map(String), { axisLabel: { color: css('--ink-3'), interval: 1, formatter: v => v + '%' } }), yAxis: yVal({ scale: false }),
+  series: [{ type: 'bar', barCategoryGap: '6%', data: cnt.map((c, i) => ({ value: c, itemStyle: { color: inSel(bins[i]) ? css('--accent') : css('--mid') } })) }] }));
+
+// C29 calendar heatmap
+const cal = (() => { const out = []; for (let t = Date.UTC(2026, 0, 2); t <= Date.UTC(2026, 10, 30); t += 864e5) { const d = new Date(t); if ([0, 6].includes(d.getUTCDay())) continue; out.push([d.toISOString().slice(0, 10), +(18 + nrm() * 5 + (d.getUTCMonth() > 7 ? 4 : 0)).toFixed(1)]); } return out; })();
+mk('c29', () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => `${p.value[0].split('-').reverse().join('/')}<br><b>${vn(p.value[1])} nghìn tỷ</b>` },
+  visualMap: { min: 8, max: 34, calculable: false, orient: 'horizontal', right: 16, bottom: 0, itemWidth: 10, itemHeight: 80, text: ['Cao', 'Thấp'], textStyle: { color: css('--ink-3'), fontSize: 10 }, inRange: { color: ['--q0', '--q1', '--q2', '--q3', '--q4'].map(css) } },
+  calendar: { range: ['2026-01-01', '2026-11-30'], left: 40, right: 16, top: 24, bottom: 40, cellSize: ['auto', 13], splitLine: { show: false },
+    itemStyle: { color: css('--surface-2'), borderColor: css('--surface'), borderWidth: 2 }, yearLabel: { show: false },
+    dayLabel: { firstDay: 1, nameMap: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], color: css('--ink-3'), fontSize: 10 },
+    monthLabel: { nameMap: ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'], color: css('--ink-3'), fontSize: 10 } },
+  series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: cal }] }));
+
+// C30 correlation matrix
+const cv = ['CPI', 'Lãi suất', 'Tín dụng', 'M2', 'IIP', 'Bán lẻ', 'Xuất khẩu'];
+const R = [[1, .62, -.18, .21, -.12, .08, -.05], [.62, 1, -.41, -.22, -.31, -.27, -.19], [-.18, -.41, 1, .78, .44, .39, .35], [.21, -.22, .78, 1, .36, .3, .28], [-.12, -.31, .44, .36, 1, .57, .71], [.08, -.27, .39, .3, .57, 1, .48], [-.05, -.19, .35, .28, .71, .48, 1]];
+mk('c30', () => ({ ...base(), grid: { left: 64, right: 12, top: 8, bottom: 56 }, tooltip: { ...itemTip(), formatter: p => `${cv[p.value[0]]} × ${cv[p.value[1]]}<br><b>${vn(p.value[2], 2)}</b>` },
+  xAxis: { type: 'category', data: cv, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css('--ink-3'), interval: 0, rotate: 30, fontSize: 10 } },
+  yAxis: { type: 'category', data: cv, inverse: true, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: css('--ink-3'), fontSize: 10 } },
+  visualMap: { show: false, min: -1, max: 1, inRange: { color: [css('--neg'), css('--surface-2'), css('--accent')] } },
+  series: [{ type: 'heatmap', data: R.flatMap((r, i) => r.map((v, j) => i === j ? { value: [j, i, v], itemStyle: { color: css('--surface-2') } } : [j, i, v])), // diagonal is always 1: keep it neutral itemStyle: { borderColor: css('--surface'), borderWidth: 2 },
+    label: { show: true, fontFamily: 'IBM Plex Mono', fontSize: 10, color: css('--ink'), formatter: p => p.value[0] === p.value[1] ? '' : vn(p.value[2], 2) } }] }));
+
+// C31 treemap
+const tm = [['Chi thường xuyên', 1210, [['Giáo dục', 310], ['Y tế', 145], ['Quốc phòng, an ninh', 260], ['Quản lý hành chính', 230], ['Khác', 265]]],
+  ['Chi đầu tư phát triển', 790, [['Giao thông', 330], ['Năng lượng', 120], ['Thủy lợi', 95], ['Đô thị', 140], ['Khác', 105]]],
+  ['Trả lãi vay', 112, null], ['Dự phòng, dự trữ', 58, null]];
+mk('c31', () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => `${p.treePathInfo.slice(1).map(x => x.name).join(' › ')}<br><b>${vn(p.value, 0)} nghìn tỷ</b>` },
+  series: [{ type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false }, left: 0, right: 0, top: 0, bottom: 0,
+    label: { color: css('--ink'), fontSize: 11, fontFamily: 'Be Vietnam Pro', formatter: p => `${p.name}\n{v|${vn(p.value, 0)}}`, rich: { v: { fontFamily: 'IBM Plex Mono', fontSize: 10, color: css('--ink-2') } } },
+    upperLabel: { show: true, height: 20, color: css('--ink-2'), fontSize: 11 },
+    levels: [{ itemStyle: { borderColor: css('--surface'), borderWidth: 2, gapWidth: 2 } }, { itemStyle: { borderColor: css('--surface'), borderWidth: 1, gapWidth: 1 } }],
+    data: tm.map(([n, v, ch], i) => ({ name: n, value: v, itemStyle: { color: i === 1 ? css('--accent-wash') : css('--surface-2'), borderColor: i === 1 ? css('--accent') : css('--line-strong') },
+      children: ch?.map(([cn, cv2]) => ({ name: cn, value: cv2, itemStyle: { color: i === 1 ? css('--accent-wash') : css('--surface-2') } })) })) }] }));
+
+// C32 sankey
+const sk = { src: ['Điện tử', 'Dệt may, da giày', 'Máy móc', 'Nông thủy sản'], dst: ['Hoa Kỳ', 'Trung Quốc', 'EU', 'ASEAN', 'Khác'],
+  v: [[58, 22, 21, 9, 30], [32, 4, 9, 3, 12], [26, 10, 7, 6, 11], [9, 13, 6, 5, 9]] };
+mk('c32', () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}<br><b>${vn(p.value, 0)} tỷ USD</b>` : `${p.name}: <b>${vn(p.value, 0)} tỷ USD</b>` },
+  series: [{ type: 'sankey', left: 8, right: 72, top: 8, bottom: 8, nodeWidth: 10, nodeGap: 10, emphasis: { focus: 'adjacency' },
+    label: { color: css('--ink-2'), fontSize: 11, fontFamily: 'Be Vietnam Pro' },
+    data: [...sk.src.map((n, i) => ({ name: n, itemStyle: { color: i === 0 ? css('--accent') : css('--past') } })), ...sk.dst.map(n => ({ name: n, itemStyle: { color: css('--c3') } }))],
+    links: sk.src.flatMap((s2, i) => sk.dst.map((d, j) => ({ source: s2, target: d, value: sk.v[i][j] }))), lineStyle: { color: 'source', opacity: .28, curveness: .5 } }] }));
+
+// C33 bump chart
+const bumpYears = ['2021', '2022', '2023', '2024', '2025', '2026'];
+const ranks = { BIDV: [1, 1, 1, 1, 1, 1], VietinBank: [2, 2, 3, 2, 2, 2], Vietcombank: [3, 3, 2, 3, 3, 3], MB: [5, 5, 4, 4, 4, 5], Techcombank: [6, 6, 6, 5, 5, 4], VPBank: [4, 4, 5, 6, 6, 6] };
+mk('c33', () => ({ ...base(), grid: { left: 28, right: 92, top: 12, bottom: 24 }, tooltip: { ...itemTip(), formatter: p => `${p.seriesName} · ${p.name}: hạng <b>${p.value}</b>` },
+  xAxis: xCat(bumpYears, { boundaryGap: false }), yAxis: { type: 'value', inverse: true, min: 1, max: 6, interval: 1, splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { color: css('--ink-3') } },
+  series: Object.entries(ranks).map(([n, d]) => { const f = n === 'Techcombank', c = f ? css('--accent') : css('--mid');
+    return { name: n, type: 'line', data: d, symbol: 'circle', symbolSize: f ? 8 : 6, lineStyle: { width: f ? 3 : 1.5, color: c }, itemStyle: { color: c }, z: f ? 3 : 2,
+      endLabel: { show: true, formatter: '{a}', color: f ? css('--ink') : css('--ink-3'), fontSize: 11, fontFamily: 'Be Vietnam Pro' } }; }) }));
+
+// C34 policy rate with periods + event
+const m34 = Array.from({ length: 130 }, (_, i) => { const d = new Date(2016, i, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
+const steps34 = [['2016-01', 6.5], ['2017-07', 6.25], ['2019-09', 6], ['2020-03', 5], ['2020-05', 4.5], ['2020-10', 4], ['2022-09', 5], ['2022-10', 6], ['2023-03', 5.5], ['2023-04', 5], ['2023-06', 4.5]];
+const r34 = m34.map(m => steps34.filter(([d]) => d <= m).at(-1)[1]);
+mk('c34', () => ({ ...base(), grid: { left: 32, right: 12, top: 24, bottom: 24 }, tooltip: { ...base().tooltip, valueFormatter: v => vn(v, 2) + '%' },
+  xAxis: xCat(m34, { boundaryGap: false, axisLabel: { color: css('--ink-3'), interval: 23, formatter: v => v.slice(0, 4) } }), yAxis: yVal({ scale: false, min: 3, max: 7 }),
+  series: [{ name: 'Lãi suất tái cấp vốn', type: 'line', step: 'end', data: r34, showSymbol: false, lineStyle: { width: 2, color: css('--accent') }, itemStyle: { color: css('--accent') },
+    markArea: { silent: true, itemStyle: { color: css('--surface-2') }, label: { color: css('--ink-3'), fontSize: 10, position: 'insideTopLeft' },
+      data: [[{ name: 'Nới lỏng', xAxis: '2020-03' }, { xAxis: '2021-12' }], [{ name: 'Thắt chặt', xAxis: '2022-09' }, { xAxis: '2022-12' }]] },
+    markLine: { symbol: 'none', silent: true, lineStyle: { color: css('--ink-3'), type: 'dashed', width: 1 }, label: { formatter: 'Bão Yagi', color: css('--ink-3'), fontSize: 10 }, data: [{ xAxis: '2024-09' }] } }] }));
+
+// C35 long series + dataZoom
+const fx = (() => { const out = []; let v = 22300; for (let t = Date.UTC(2016, 0, 4); t <= Date.UTC(2026, 10, 27); t += 864e5) { const d = new Date(t); if ([0, 6].includes(d.getUTCDay())) continue; v += nrm() * 14 + 1.35; out.push([d.toISOString().slice(0, 10), Math.round(v)]); } return out; })();
+mk('c35', () => ({ ...base(), grid: { left: 52, right: 16, top: 16, bottom: 64 }, tooltip: { ...base().tooltip, formatter: ps => `${ps[0].name.split('-').reverse().join('/')}<br><b style="font-family:IBM Plex Mono">${vn(ps[0].value, 0)}</b> VND/USD` },
+  xAxis: xCat(fx.map(d => d[0]), { boundaryGap: false, axisLabel: { color: css('--ink-3'), hideOverlap: true, formatter: v => v.slice(5, 7) + '/' + v.slice(0, 4) } }),
+  yAxis: yVal({ axisLabel: { color: css('--ink-3'), formatter: v => vn(v, 0) } }),
+  dataZoom: [{ type: 'inside', start: 85, end: 100, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, preventDefaultMouseMove: false }, { type: 'slider', start: 85, end: 100, height: 22, bottom: 12, borderColor: css('--line'), backgroundColor: 'transparent', fillerColor: css('--accent-wash'),
+    handleStyle: { color: css('--surface'), borderColor: css('--accent') }, moveHandleSize: 0, textStyle: { color: css('--ink-3'), fontSize: 10 },
+    dataBackground: { lineStyle: { color: css('--mid') }, areaStyle: { color: css('--mid'), opacity: .25 } }, selectedDataBackground: { lineStyle: { color: css('--accent') }, areaStyle: { color: css('--accent'), opacity: .2 } } }],
+  series: [{ type: 'line', data: fx.map(d => d[1]), sampling: 'lttb', showSymbol: false, lineStyle: { width: 1.25, color: css('--accent') }, areaStyle: areaFill() }] }));
+
+// C39 radial tree
+const bankTree = { name: 'NHNN', children: [
+  { name: 'NHTM Nhà nước', children: ['Vietcombank', 'BIDV', 'VietinBank', 'Agribank'].map(name => ({ name })) },
+  { name: 'NHTM cổ phần', children: ['Techcombank', 'MB', 'VPBank', 'ACB', 'HDBank', 'Sacombank', 'SHB', 'TPBank', 'VIB'].map(name => ({ name })) },
+  { name: 'NH 100% vốn ngoài', children: ['HSBC', 'Shinhan', 'Standard Chartered', 'UOB'].map(name => ({ name })) },
+  { name: 'NH chính sách', children: ['NHCSXH', 'VDB'].map(name => ({ name })) },
+  { name: 'TCTD phi NH', children: ['FE Credit', 'Home Credit', 'HD Saison'].map(name => ({ name })) }] };
+const treeFocus = 'Techcombank';
+const paintTree = (n, depth = 0) => ({ ...n, itemStyle: { color: n.name === treeFocus ? css('--accent') : css('--surface'), borderColor: n.name === treeFocus ? css('--accent') : css('--mid') },
+  label: n.name === treeFocus ? { color: css('--ink'), fontWeight: 500 } : depth === 1 ? { show: false } : undefined, children: n.children?.map(c => paintTree(c, depth + 1)) });
+mk('c39', () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => p.treeAncestors.slice(1).map(x => x.name).join(' › ') },
+  series: [{ type: 'tree', layout: 'radial', data: [paintTree(bankTree)], top: 48, bottom: 48, left: 48, right: 48, symbol: 'circle', symbolSize: 6, initialTreeDepth: -1,
+    expandAndCollapse: false, roam: false, lineStyle: { color: css('--line-strong'), width: 1, curveness: .5 },
+    label: { color: css('--ink-3'), fontSize: 10, fontFamily: 'Be Vietnam Pro' }, emphasis: { focus: 'ancestor' } }] }));
+
+// C40 progress gauge
+const g40 = { v: 12.4, target: 16, ago: 10.1 };
+mk('c40', () => ({ ...base(), tooltip: { show: false },
+  series: [{ type: 'gauge', startAngle: 210, endAngle: -30, min: 0, max: g40.target, radius: '92%', center: ['50%', '58%'],
+    progress: { show: true, width: 8, itemStyle: { color: css('--accent') } }, axisLine: { lineStyle: { width: 8, color: [[1, css('--grid')]] } },
+    pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, anchor: { show: false },
+    title: { offsetCenter: [0, '66%'], lineHeight: 16, color: css('--ink-3'), fontSize: 11, fontFamily: 'Be Vietnam Pro' },
+    detail: { offsetCenter: [0, '0%'], valueAnimation: false, formatter: v => `{v|${vn(v)}%}\n{s|${vn(v / g40.target * 100, 0)}% chỉ tiêu ${vn(g40.target, 0)}%}`,
+      rich: { v: { fontFamily: 'IBM Plex Mono', fontSize: 28, color: css('--ink'), lineHeight: 36 }, s: { fontFamily: 'IBM Plex Mono', fontSize: 11, color: css('--ink-2') } } },
+    data: [{ value: g40.v, name: `Tín dụng từ đầu năm\ncùng kỳ năm trước ${vn(g40.ago)}%` }] }] }));
+
+// C41 matrix coordinate system (ECharts 6) — hierarchical headers
+const mxX = [{ value: '2025', children: ['Q1/25', 'Q2/25', 'Q3/25', 'Q4/25'] }, { value: '2026', children: ['Q1/26', 'Q2/26', 'Q3/26'] }];
+const mxY = [{ value: 'Khu vực I', children: ['Nông lâm nghiệp', 'Thủy sản'] }, { value: 'Khu vực II', children: ['Chế biến, chế tạo', 'Xây dựng', 'Điện, khí đốt'] },
+  { value: 'Khu vực III', children: ['Bán buôn, bán lẻ', 'Tài chính, ngân hàng', 'Lưu trú, ăn uống', 'Vận tải, kho bãi'] }];
+const mxLeaves = d => d.flatMap(x => x.children);
+const mxData = mxLeaves(mxY).flatMap((r, i) => mxLeaves(mxX).map((c, j) => [c, r, +(Math.max(.4, 3 + i * .6 + Math.sin(i + j) * 1.6 + j * .15 + nrm() * .5)).toFixed(1)]));
+const mxHead = () => ({ itemStyle: { color: css('--surface-2'), borderColor: css('--line') }, label: { color: css('--ink-2'), fontSize: 10, fontFamily: 'Be Vietnam Pro' }, dividerLineStyle: { color: css('--line-strong') } });
+mk('c41', () => ({ baseOption: { ...base(), tooltip: { ...itemTip(), formatter: p => `${p.value[1]} · ${p.value[0]}<br>Tăng trưởng <b>${vn(p.value[2])}%</b>` },
+  matrix: { left: 8, right: 8, top: 8, bottom: 8, x: { data: mxX, ...mxHead() }, y: { data: mxY, levels: [{ levelSize: 76 }, { levelSize: 124 }], ...mxHead() },
+    body: { itemStyle: { borderColor: css('--line') } }, corner: { itemStyle: { color: css('--surface-2'), borderColor: css('--line') } } },
+  visualMap: { show: false, min: 0, max: 10, dimension: 2, inRange: { color: ['--q0', '--q1', '--q2', '--q3', '--q4'].map(css) } },
+  series: [{ type: 'heatmap', coordinateSystem: 'matrix', data: mxData,
+    label: { show: true, fontFamily: 'IBM Plex Mono', fontSize: 10, formatter: p => vn(p.value[2]), color: css('--ink') } }] },
+  // narrow: slimmer row headers, colour only in cells (values on tap)
+  media: [{ query: { maxWidth: 560 }, option: { matrix: { y: { levels: [{ levelSize: 40 }, { levelSize: 84 }], label: { fontSize: 9, overflow: 'break' } }, x: { label: { fontSize: 9 } } }, series: [{ label: { show: false } }] } }] }));
+
+// C42 scatter 3D (echarts-gl, lazy-loaded on first view)
+const banks3 = ['Vietcombank', 'BIDV', 'VietinBank', 'Agribank', 'Techcombank', 'MB', 'VPBank', 'ACB', 'HDBank', 'Sacombank', 'SHB', 'TPBank', 'VIB', 'MSB', 'OCB', 'LPBank', 'SeABank', 'Eximbank', 'Nam A Bank', 'Bac A Bank']
+  .map((n, i) => ({ name: n, value: [+(2.6 + rnd() * 2.4).toFixed(2), +(8 + rnd() * 14).toFixed(1), +(.8 + rnd() * 2.6).toFixed(2)] }));
+const ax3 = (name, extra = {}) => ({ name, nameTextStyle: { color: css('--ink-2'), fontSize: 11, fontFamily: 'Be Vietnam Pro' }, axisLine: { lineStyle: { color: css('--line-strong') } },
+  axisTick: { show: false }, axisLabel: { color: css('--ink-3'), fontSize: 10, fontFamily: 'IBM Plex Mono' }, splitLine: { lineStyle: { color: css('--grid') } }, axisPointer: { lineStyle: { color: css('--accent') } }, ...extra });
+const opt42 = () => ({ ...base(), tooltip: { ...itemTip(), formatter: p => `${p.name}<br>NIM ${vn(p.value[0], 2)}% · ROE ${vn(p.value[1])}% · nợ xấu ${vn(p.value[2], 2)}%` },
+  grid3D: { boxWidth: 90, boxDepth: 90, boxHeight: 70, environment: 'none', light: { main: { intensity: 1 }, ambient: { intensity: .4 } },
+    viewControl: { alpha: 18, beta: 38, distance: 210, autoRotate: false, zoomSensitivity: 0, rotateSensitivity: 1, panSensitivity: 0 } },
+  xAxis3D: ax3('NIM %'), yAxis3D: ax3('ROE %'), zAxis3D: ax3('Nợ xấu %'),
+  series: [{ type: 'scatter3D', shading: 'color', symbolSize: 9, data: banks3.map(b => ({ ...b, itemStyle: { color: b.name === 'Techcombank' ? css('--accent') : css('--past'), opacity: b.name === 'Techcombank' ? 1 : .8 } })),
+    label: { show: false }, emphasis: { label: { show: true, formatter: p => p.name, textStyle: { color: css('--ink'), fontSize: 11, backgroundColor: css('--surface') } } } }] });
+const GL_SRC = 'https://cdn.jsdelivr.net/npm/echarts-gl@2.1.0/dist/echarts-gl.min.js';
+new IntersectionObserver((es, ob) => { if (!es.some(e => e.isIntersecting)) return; ob.disconnect();
+  const sc = document.createElement('script'); sc.src = GL_SRC;
+  sc.onload = () => { const c = mk('c42', opt42, 'canvas'); try { c.setOption(opt42(), true); } catch (e) { console.error('c42', e); } };
+  sc.onerror = () => { $('#c42').innerHTML = '<p class="muted" style="padding:16px">Không tải được echarts-gl.</p>'; };
+  document.head.append(sc); }, { rootMargin: '300px' }).observe($('#c42'));
+
+// C43 radar vs industry median
+const rdInd = [['ROE %', 25], ['NIM %', 5], ['CASA %', 45], ['Bao phủ nợ xấu %', 200], ['CAR %', 16], ['Hiệu quả chi phí', 75]];
+const rdSer = [['Techcombank', [17.9, 4.1, 39.2, 112, 14.9, 67]], ['Trung vị ngành', [15.1, 3.3, 21.4, 96, 12.1, 62]]];
+mk('c43', () => ({ ...base(), legend: { ...legendTop(), top: 'auto', bottom: 0, left: 'center' }, tooltip: { ...itemTip(), formatter: p => `${p.name}<br>${rdInd.map(([n], i) => `${n}: <b>${vn(p.value[i])}</b>`).join('<br>')}` },
+  radar: { radius: '60%', center: ['50%', '46%'], shape: 'polygon', splitNumber: 4, indicator: rdInd.map(([name, max]) => ({ name, max })),
+    axisName: { color: css('--ink-2'), fontSize: 10, fontFamily: 'Be Vietnam Pro' }, splitLine: { lineStyle: { color: css('--grid') } }, splitArea: { show: false }, axisLine: { lineStyle: { color: css('--grid') } } },
+  series: [{ type: 'radar', symbol: 'circle', symbolSize: 4, data: rdSer.map(([name, value], i) => ({ name, value,
+    lineStyle: { width: i ? 1.25 : 2, type: i ? 'dashed' : 'solid', color: i ? css('--ink-3') : css('--accent') }, itemStyle: { color: i ? css('--ink-3') : css('--accent') },
+    areaStyle: i ? undefined : { color: css('--accent'), opacity: .12 } })) }] }));
+
+// C44 stacked area, each layer fades within its own hue (no hue-to-hue gradient)
+const m44 = months(36);
+const ly44 = [['CASA', walk(36, 980, 30), '--accent'], ['< 6 tháng', walk(36, 1450, 40), '--c3'], ['6–12 tháng', walk(36, 1720, 45), '--c5'], ['> 12 tháng', walk(36, 1180, 35), '--mid']];
+const fade = c => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: c + '66' }, { offset: 1, color: c + '0d' }]);
+mk('c44', () => ({ ...base(), grid: { left: 44, right: 12, top: 32, bottom: 24 }, legend: legendTop(), tooltip: { ...base().tooltip, valueFormatter: v => vn(v, 0) + ' nghìn tỷ' },
+  xAxis: xCat(m44, { boundaryGap: false, axisLabel: { color: css('--ink-3'), interval: 11, formatter: v => v.slice(0, 4) } }), yAxis: yVal({ scale: false, axisLabel: { color: css('--ink-3'), formatter: v => vn(v, 0) } }),
+  series: ly44.map(([name, data, tk], i) => ({ name, type: 'line', stack: 'all', data, showSymbol: false, smooth: .3,
+    lineStyle: { width: i ? 1 : 2, color: css(tk) }, itemStyle: { color: css(tk) }, areaStyle: { color: fade(css(tk)) }, emphasis: { focus: 'series' } })) }));
+
+// ---------- Tree table (T01, T02) — DESIGN-SPEC.md §7 ----------
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const periodKey = { M: d => d.slice(5, 7) + '-' + d.slice(0, 4), Q: d => 'Q' + Math.ceil(+d.slice(5, 7) / 3) + '/' + d.slice(0, 4), Y: d => d.slice(0, 4) };
+const fmtDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(8) + '-' + d.slice(5, 7) + '-' + d.slice(0, 4) : d;
+
+// "Gom kỳ" = period × base value (reduces one period) × transform (runs across the period series). [key, label, formula]
+const BASE = [
+  ['auto', 'Tự động theo loại chỉ tiêu', 'số dư (kind: stock) lấy cuối kỳ, phát sinh (kind: flow) lấy tổng, tỷ lệ / chỉ số (kind: mean) lấy trung bình'],
+  ['last', 'Cuối kỳ', 'Giá trị quan sát cuối cùng trong kỳ'],
+  ['first', 'Đầu kỳ', 'Giá trị quan sát đầu tiên trong kỳ'],
+  ['mean', 'Trung bình', 'Σ giá trị ÷ số quan sát trong kỳ'],
+  ['twavg', 'BQ gia quyền theo số ngày', 'Σ(giá trị × số ngày hiệu lực) ÷ Σ số ngày — mỗi mức có hiệu lực tới lần thay đổi kế tiếp, kể cả mức mang sang từ kỳ trước'],
+  ['bwavg', 'BQ gia quyền theo số dư', 'Σ(giá trị × số dư) ÷ Σ số dư tại các ngày quan sát trong kỳ'],
+  ['min', 'Nhỏ nhất', 'Giá trị nhỏ nhất trong kỳ'],
+  ['max', 'Lớn nhất', 'Giá trị lớn nhất trong kỳ'],
+  ['sum', 'Tổng', 'Σ giá trị trong kỳ'],
+  ['count', 'Số quan sát', 'Số điểm dữ liệu trong kỳ'],
+];
+const TF = [
+  ['none', 'Không biến đổi', ''],
+  ['cumsum', 'Lũy kế (cộng dồn)', 'cộng dồn giá trị kỳ từ kỳ đầu tiên'],
+  ['ytd', 'Lũy kế từ đầu năm', 'cộng dồn, về 0 khi sang năm mới'],
+  ['ttm', '12 tháng gần nhất (TTM)', 'Σ giá trị các kỳ nằm trong 12 tháng tính tới cuối kỳ; trống nếu chưa đủ 12 tháng dữ liệu'],
+  ['avg2', 'Bình quân đầu – cuối kỳ', '(kỳ trước + kỳ này) ÷ 2 — số dư bình quân dùng cho ROAA, ROAE'],
+  ['diff', 'Chênh lệch so với kỳ trước', 'kỳ này − kỳ trước'],
+  ['pct', '% so với kỳ trước', '(kỳ này ÷ kỳ trước − 1) × 100'],
+  ['yoydiff', 'Chênh lệch so với cùng kỳ', 'kỳ này − cùng kỳ năm trước'],
+  ['yoy', '% so với cùng kỳ', '(kỳ này ÷ cùng kỳ năm trước − 1) × 100'],
+];
+const BASE_BY = Object.fromEntries(BASE.map(a => [a[0], a])), TF_BY = Object.fromEntries(TF.map(a => [a[0], a]));
+const PERIOD = { none: 'Không gom', M: 'Tháng', Q: 'Quý', Y: 'Năm' };
+
+// ---------- Shared "Gom kỳ" engine — used by T01, T02 (treeTable) and T03 (cycle monitor) ----------
+const DAY = 864e5, isoTs = d => Date.parse(d + 'T00:00:00Z');
+const periodBounds = (k, d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7);
+  if (k === 'M') return [Date.UTC(y, m - 1, 1), Date.UTC(y, m, 1)];
+  if (k === 'Q') { const q = Math.ceil(m / 3); return [Date.UTC(y, q * 3 - 3, 1), Date.UTC(y, q * 3, 1)]; }
+  if (k === 'Y') return [Date.UTC(y, 0, 1), Date.UTC(y + 1, 0, 1)];
+  return [isoTs(d), isoTs(d) + DAY]; };
+const shiftYear = (t, k) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear() + k, d.getUTCMonth(), d.getUTCDate()); };
+const autoFn = kind => kind === 'flow' ? 'sum' : kind === 'mean' ? 'mean' : 'last';
+const sumLikeFn = (fn, kind) => ['sum', 'count'].includes(fn === 'auto' ? autoFn(kind) : fn);
+// dates newest first → columns newest first: { label, idx: [date indexes], b: [start, end), partial: 'n/need' }
+function aggColumns(dates, { agg, span, fmt }) { const out = [];
+  dates.forEach((d, i) => { const label = agg === 'none' ? (fmt ?? fmtDate)(d) : periodKey[agg](d); const c = out.find(o => o.label === label);
+    c ? c.idx.push(i) : out.push({ label, idx: [i], b: periodBounds(agg === 'none' ? span : agg, d) }); });
+  // flag periods holding fewer source periods than a full one (e.g. 2026 with 3 of 4 quarters)
+  const need = agg !== 'none' && { Q: { M: 3 }, Y: { Q: 4, M: 12 } }[agg]?.[span];
+  if (need) out.forEach(c => { if (c.idx.length < need) c.partial = `${c.idx.length}/${need}`; });
+  return out; }
+// one series (values aligned with dates) reduced over aggColumns(); returns values newest first
+function aggValues({ vals: v, bal: w, kind }, dates, cols, { fn: fn0, tf }) {
+  const add = a => a.reduce((x, y) => x + y, 0);
+  const end = Math.max(...dates.map(isoTs)) + DAY; // never extrapolate past the latest date
+  const point = i => ({ t: isoTs(dates[i]), v: v[i], w: w?.[i] });
+  const obs = dates.map((_, i) => point(i)).filter(o => o.v != null).sort((x, y) => x.t - y.t);
+  const chrono = [...cols].reverse(), fn = fn0 === 'auto' ? autoFn(kind) : fn0;
+  const reduce = c => {
+    if (fn === 'twavg') { let acc = 0, days = 0;
+      obs.forEach((o, k) => { const t0 = Math.max(o.t, c.b[0]), t1 = Math.min(obs[k + 1]?.t ?? end, c.b[1], end); if (t1 > t0) { acc += o.v * (t1 - t0); days += t1 - t0; } });
+      return days ? acc / days : null; }
+    const xs = c.idx.map(point).filter(o => o.v != null).sort((x, y) => x.t - y.t), vs = xs.map(o => o.v);
+    if (!vs.length) return null;
+    switch (fn) {
+      case 'first': return vs[0];
+      case 'mean': return add(vs) / vs.length;
+      case 'bwavg': { const ws = xs.filter(o => o.w != null), W = add(ws.map(o => o.w)); return W ? add(ws.map(o => o.v * o.w)) / W : null; }
+      case 'min': return Math.min(...vs);
+      case 'max': return Math.max(...vs);
+      case 'sum': return add(vs);
+      case 'count': return vs.length;
+      default: return vs[vs.length - 1];
+    } };
+  const base = chrono.map(reduce);
+  // a partial period's total is not comparable with a full one: comparisons skip it for sum-like values (closing balances stay comparable)
+  const cmp = ['sum', 'count'].includes(fn) ? base.map((x, i) => chrono[i].partial ? null : x) : base;
+  const prev = i => { for (let j = i - 1; j >= 0; j--) if (cmp[j] != null) return cmp[j]; return null; };
+  const lastYear = i => { const t = shiftYear(chrono[i].b[0], -1), j = chrono.findIndex(c => c.b[0] === t); return j < 0 ? null : cmp[j]; };
+  const ratio = (x, q) => x == null || q == null || q === 0 ? null : (x / q - 1) * 100;
+  let out = base;
+  switch (tf) {
+    case 'cumsum': { let r = 0; out = base.map(x => x == null ? null : (r += x)); break; }
+    case 'ytd': { let r = 0, y = null; out = base.map((x, i) => { const yy = new Date(chrono[i].b[0]).getUTCFullYear(); if (yy !== y) { r = 0; y = yy; } return x == null ? null : (r += x); }); break; }
+    case 'ttm': { const first = chrono.find((_, i) => base[i] != null)?.b[0];
+      out = chrono.map((c, i) => { const ws = shiftYear(c.b[1], -1); if (base[i] == null || first == null || first > ws) return null;
+        return add(chrono.map((q, j) => q.b[0] >= ws && q.b[1] <= c.b[1] && base[j] != null ? base[j] : 0)); }); break; }
+    case 'avg2': out = cmp.map((x, i) => { const q = prev(i); return x == null || q == null ? null : (x + q) / 2; }); break;
+    case 'diff': out = cmp.map((x, i) => { const q = prev(i); return x == null || q == null ? null : x - q; }); break;
+    case 'pct': out = cmp.map((x, i) => ratio(x, prev(i))); break;
+    case 'yoydiff': out = cmp.map((x, i) => { const q = lastYear(i); return x == null || q == null ? null : x - q; }); break;
+    case 'yoy': out = cmp.map((x, i) => ratio(x, lastYear(i))); break;
+  }
+  return out.reverse(); }
+const aggIsDefault = (st, defFn) => st.agg === 'none' && st.fn === defFn && st.tf === 'none';
+const aggTitleOf = (st, noneLabel) => `${st.agg === 'none' ? (noneLabel ?? 'Theo ngày') : 'Theo ' + PERIOD[st.agg].toLowerCase()} · ${BASE_BY[st.fn][1]}${st.tf !== 'none' ? ' · ' + TF_BY[st.tf][1] : ''}`;
+const aggFormulaOf = st => BASE_BY[st.fn][2] + (st.tf !== 'none' ? '; rồi ' + TF_BY[st.tf][2] : '');
+// menu markup; opt(key, value, label, extraAttrs) renders one radio item in the host's own click convention
+function aggMenu(st, { periods, noneLabel, defFn, hasBal, hasKind, opt }) {
+  const bases = BASE.map(([k, l]) => opt('fn', k, l, (k === 'bwavg' && !hasBal) ? 'disabled title="Bảng này không có số dư làm trọng số"' : (k === 'auto' && !hasKind) ? 'disabled title="Dòng chưa gắn loại số dư / phát sinh"' : '')).join('');
+  const pers = periods.map(k => opt('agg', k, k === 'none' ? 'Không gom (' + (noneLabel ?? 'Theo ngày').toLowerCase() + ')' : 'Theo ' + PERIOD[k].toLowerCase())).join('');
+  const summary = aggIsDefault(st, defFn) ? 'Không' : aggTitleOf(st, noneLabel).replace(/^Theo /, '');
+  return `<details class="menu"><summary aria-label="Gom kỳ">${ic('calendar-range')} <span class="k">Gom kỳ</span> <b>${summary}</b>${ic('chevron-down', 'chev')}</summary><div class="pop wide" role="menu">
+    <div><div class="lab">1 · Gom theo kỳ</div>${pers}</div>
+    <div><div class="lab">2 · Giá trị kỳ</div>${bases}</div>
+    <div><div class="lab">3 · Biến đổi</div>${TF.map(([k, l]) => opt('tf', k, l)).join('')}</div>
+    <div class="note" style="grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px"><b>${aggTitleOf(st, noneLabel)}:</b> ${aggFormulaOf(st)}</div></div></details>`; }
+
+// cfg: { dates, nodes, digits, sumGroups, tools: [...], checkable, onChange(checkedNodes), depth,
+//        fn: default base, span: period one observation stands for (value or fn), periods: allowed groupings (array or fn), fmt: column label in 'none' mode }
+function treeTable(root, cfg) {
+  const st = { q: '', agg: 'none', fn: cfg.fn ?? 'last', tf: 'none', sort: 'orig', flat: false, depth: cfg.depth ?? 9, collapsed: new Set(), checked: new Set(), c0w: 280 };
+  const all = []; const walkAll = (ns, lvl, parent) => ns.forEach(n => { n.lvl = lvl; n.parent = parent; all.push(n); if (n.children) walkAll(n.children, lvl + 1, n); });
+  const groups = () => all.filter(n => n.children);
+  const maxDepth = () => Math.max(...all.map(n => n.lvl)) + 1;
+  const nodeVals = n => n.vals ?? (cfg.sumGroups && n.children
+    ? cfg.dates.map((_, i) => { const v = n.children.map(c => nodeVals(c)[i]).filter(x => x != null); return v.length ? sum(v) : null; })
+    : cfg.dates.map(() => null));
+  const val = x => typeof x === 'function' ? x() : x;
+  const periods = () => val(cfg.periods) ?? ['none', 'M', 'Q', 'Y'];
+  const columns = () => aggColumns(cfg.dates, { agg: st.agg, span: val(cfg.span), fmt: cfg.fmt });
+  const kindOf = n => n.kind ?? (n.children ? kindOf(n.children[0]) : 'stock');
+  const valsFor = (n, cols) => aggValues({ vals: nodeVals(n), bal: n.bal, kind: kindOf(n) }, cfg.dates, cols, st);
+  const sum = a => a.reduce((x, y) => x + y, 0);
+
+  function rowsToShow(cols) {
+    const q = st.q.trim().toLowerCase();
+    const hit = n => !q || n.name.toLowerCase().includes(q) || (n.children || []).some(hit);
+    const first = n => valsFor(n, cols)[0];
+    const cmp = {
+      orig: null,
+      desc: (a, b) => (first(b) ?? -Infinity) - (first(a) ?? -Infinity),
+      asc: (a, b) => (first(a) ?? Infinity) - (first(b) ?? Infinity),
+      az: (a, b) => a.name.localeCompare(b.name, 'vi'), za: (a, b) => b.name.localeCompare(a.name, 'vi'),
+    }[st.sort];
+    const sorted = ns => cmp ? [...ns].sort(cmp) : ns;
+    if (st.flat) return sorted(all.filter(n => !n.children && hit(n))).map(n => ({ n, lvl: 0 }));
+    const out = [];
+    const rec = (ns, lvl) => sorted(ns).forEach(n => { if (!hit(n) || lvl >= st.depth) return; out.push({ n, lvl });
+      if (n.children && (q || !st.collapsed.has(n))) rec(n.children, lvl + 1); });
+    rec(cfg.nodes, 0); return out;
+  }
+  const mark = t => { const q = st.q.trim(); if (!q) return esc(t); const i = t.toLowerCase().indexOf(q.toLowerCase());
+    return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+  const isPct = () => ['pct', 'yoy'].includes(st.tf), signed = () => ['diff', 'pct', 'yoydiff', 'yoy'].includes(st.tf);
+  const num = v => v == null ? '' : (signed() && v > 0 ? '+' : '')
+    + vn(v, isPct() ? 1 : st.fn === 'count' && st.tf === 'none' ? 0 : (cfg.digits ?? 1) + (['mean', 'twavg', 'bwavg'].includes(st.fn) || st.tf === 'avg2' ? 1 : 0)) + (isPct() ? '%' : '');
+  const isDefault = () => aggIsDefault(st, cfg.fn ?? 'last');
+  const aggTitle = () => aggTitleOf(st, cfg.noneLabel), aggFormula = () => aggFormulaOf(st);
+
+  const opt = (key, val, label, extra = '') => `<button class="opt" role="menuitemradio" data-set="${key}" data-val="${val}" aria-checked="${st[key] === val}" ${extra}>${label}</button>`;
+  const tools = {
+    search: () => `<label class="tt-search">${ic('search')}<input type="search" placeholder="Tìm chỉ tiêu" aria-label="Tìm chỉ tiêu" value="${esc(st.q)}"></label>`,
+    agg: () => aggMenu(st, { periods: periods(), noneLabel: cfg.noneLabel, defFn: cfg.fn ?? 'last', hasBal: all.some(n => n.bal), hasKind: all.some(n => n.kind), opt }),
+    sort: () => `<details class="menu"><summary aria-label="Sắp xếp">${ic('arrow-up-down')} ${{ orig: 'Thứ tự gốc', desc: 'Lớn nhất trước', asc: 'Nhỏ nhất trước', az: 'Tên A → Z', za: 'Tên Z → A' }[st.sort]}${ic('chevron-down', 'chev')}</summary><div class="pop" role="menu">
+      ${opt('sort', 'orig', 'Thứ tự gốc')}${opt('sort', 'desc', 'Số lớn nhất trước')}${opt('sort', 'asc', 'Số nhỏ nhất trước')}${opt('sort', 'az', 'Tên A → Z')}${opt('sort', 'za', 'Tên Z → A')}
+      <label class="tog"><input type="checkbox" data-flat ${st.flat ? 'checked' : ''}> Bỏ nhóm cha, xếp hạng chung</label>
+      <div class="note">Sắp theo cột mới nhất. Mục con luôn ở trong nhóm cha.</div></div></details>`,
+    depth: () => `<details class="menu"><summary aria-label="Độ sâu cây">${ic('list-tree')} <span class="k">Hiện tới cấp</span> <b>${Math.min(st.depth, maxDepth())}</b>${ic('chevron-down', 'chev')}</summary><div class="pop" role="menu">
+      <div class="lab">Độ sâu hiển thị</div>${Array.from({ length: maxDepth() }, (_, i) => opt('depth', i + 1, 'Cấp ' + (i + 1))).join('')}</div></details>`,
+    expand: () => `<button class="tbtn" data-act="expand">Mở rộng tất cả</button><button class="tbtn" data-act="collapse">Thu gọn tất cả</button>`,
+    embed: () => `<details class="menu"><summary>${ic('code')} Nhúng bảng</summary><div class="pop right"><div class="lab">Mã nhúng</div><code>&lt;iframe src="https://your-site/embed/table/376" width="100%" height="480" loading="lazy"&gt;&lt;/iframe&gt;</code></div></details>`,
+    history: () => `<button class="tbtn" disabled title="Xem toàn bộ lịch sử (gói trả phí)">${ic('history')} Xem toàn bộ ${ic('lock')}</button>`,
+    export: () => `<details class="menu"><summary aria-label="Xuất dữ liệu">${ic('download')}${ic('chevron-down', 'chev')}</summary><div class="pop right" role="menu"><div class="lab">Tải bảng đang xem</div>
+      <button class="opt" data-exp="xlsx" disabled><span class="ext">.xlsx</span>Excel ${ic('lock')}</button><button class="opt" data-exp="csv"><span class="ext">.csv</span>CSV</button>
+      <button class="opt" data-exp="json"><span class="ext">.json</span>JSON</button><button class="opt" data-exp="md"><span class="ext">.md</span>Markdown</button></div></details>`,
+    report: () => `<button class="tbtn warn" data-act="report" aria-label="Báo lỗi dữ liệu">${ic('triangle-alert')}</button>`,
+  };
+
+  function render() {
+    const cols = columns(), rows = rowsToShow(cols);
+    const bar = cfg.tools.map(t => t === '|' ? '<span class="sep"></span>' : t === '>' ? '<span class="grow"></span>' : tools[t]()).join('');
+    const head = `<tr><th class="c0" style="position:sticky">Chỉ tiêu<span class="rsz" role="separator" aria-label="Kéo để đổi chiều rộng cột tên"></span></th>${cols.map(c => c.partial ? `<th style="text-align:right" title="Chưa đủ kỳ: mới có ${c.partial}">${c.label}*</th>` : `<th style="text-align:right">${c.label}</th>`).join('')}</tr>`;
+    const body = rows.length ? rows.map(({ n, lvl }) => {
+      const v = valsFor(n, cols), isG = !!n.children, open = !!st.q || !st.collapsed.has(n);
+      const lead = (cfg.checkable && !isG ? `<input type="checkbox" data-chk="${n.id}" aria-label="Thêm &quot;${esc(n.name)}&quot; vào biểu đồ" ${st.checked.has(n.id) ? 'checked' : ''}>` : cfg.checkable ? '<span class="chk-pad"></span>' : '')
+        + '<span style="width:' + (lvl * 18) + 'px;flex:none;display:inline-flex;justify-content:flex-end">' + (lvl ? '<span class="guide"></span>' : '') + '</span>'
+        + (isG ? `<button class="caret" data-tog="${n.id}" aria-expanded="${open}" aria-label="${open ? 'Thu gọn' : 'Mở'} nhóm ${esc(n.name)}">${ic('chevron-down')}</button>` : '');
+      return `<tr class="${isG ? 'grp' : 'leaf'} lvl${lvl}"><td class="c0"><div class="name">${lead}<span class="t" title="${esc(n.name)}">${mark(n.name)}</span>${st.flat && n.parent ? `<span style="color:var(--ink-3);font-size:12px">· ${esc(n.parent.name)}</span>` : ''}${isG ? `<span class="cnt" title="${n.children.length} mục con">${n.children.length}</span>` : ''}</div></td>`
+        + v.map(x => `<td class="num${x < 0 ? ' neg' : ''}">${num(x)}</td>`).join('') + '</tr>';
+    }).join('') : `<tr><td class="c0" style="color:var(--ink-3)">Không có chỉ tiêu khớp “${esc(st.q)}”.</td>${cols.map(() => '<td></td>').join('')}</tr>`;
+    const focused = document.activeElement?.closest?.('.tt-search') && root.contains(document.activeElement);
+    const cap = cfg.tools.includes('agg') && !isDefault() ? `<div class="tt-cap"><b>${aggTitle()}</b> — ${aggFormula()}${cols.some(c => c.partial) ? ` · <b>*</b> kỳ chưa đủ dữ liệu (${cols.filter(c => c.partial).map(c => c.label + ': ' + c.partial).join(', ')})` : ''}</div>` : '';
+    root.innerHTML = `<div class="tt-wrap"><div class="tt-bar" role="toolbar" aria-label="Công cụ bảng">${bar}</div>${cap}<div class="tt-scroll"><table class="tt" style="--c0w:${st.c0w}px"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
+    if (focused) { const i = root.querySelector('.tt-search input'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    icons();
+    cfg.onChange?.(all.filter(n => st.checked.has(n.id)));
+  }
+
+  function exportRows(kind) {
+    const cols = columns(), rows = rowsToShow(cols);
+    const recs = rows.map(({ n, lvl }) => ({ level: lvl + 1, name: n.name, values: Object.fromEntries(cols.map((c, i) => [c.label, valsFor(n, cols)[i]])) }));
+    let text, type;
+    if (kind === 'json') { text = JSON.stringify(recs, null, 2); type = 'application/json'; }
+    else { const hdr = ['Cấp', 'Chỉ tiêu', ...cols.map(c => c.label)];
+      const line = r => [r.level, r.name, ...cols.map(c => r.values[c.label] ?? '')];
+      if (kind === 'csv') { text = [hdr, ...recs.map(line)].map(a => a.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n'); type = 'text/csv'; }
+      else { text = ['| ' + hdr.join(' | ') + ' |', '|' + hdr.map(() => '---').join('|') + '|', ...recs.map(r => '| ' + line(r).join(' | ') + ' |')].join('\n'); type = 'text/markdown'; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type })); a.download = `${cfg.file || 'bang'}.${kind}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  root.addEventListener('click', e => {
+    const t = e.target.closest('[data-set],[data-tog],[data-act],[data-exp]'); if (!t) return;
+    if (t.dataset.set) { if (t.disabled) return; const k = t.dataset.set; st[k] = k === 'depth' ? +t.dataset.val : t.dataset.val; }
+    if (t.dataset.tog) { const n = all.find(x => x.id === t.dataset.tog); st.collapsed.has(n) ? st.collapsed.delete(n) : st.collapsed.add(n); }
+    if (t.dataset.act === 'expand') { st.collapsed.clear(); st.depth = 9; }
+    if (t.dataset.act === 'collapse') groups().forEach(g => st.collapsed.add(g));
+    if (t.dataset.act === 'report') { alert('Mở form báo lỗi dữ liệu (demo).'); return; }
+    if (t.dataset.exp) exportRows(t.dataset.exp);
+    render();
+  });
+  root.addEventListener('change', e => {
+    if (e.target.matches('[data-flat]')) { st.flat = e.target.checked; render(); }
+    if (e.target.matches('[data-chk]')) { const id = e.target.dataset.chk; st.checked.has(id) ? st.checked.delete(id) : st.checked.add(id); cfg.onChange?.(all.filter(n => st.checked.has(n.id))); }
+  });
+  root.addEventListener('input', e => { if (e.target.matches('.tt-search input')) { st.q = e.target.value; render(); } });
+  root.addEventListener('toggle', e => { if (e.target.open) root.querySelectorAll('details.menu[open]').forEach(d => d !== e.target && (d.open = false)); }, true);
+  document.addEventListener('click', e => { if (!root.contains(e.target)) root.querySelectorAll('details.menu[open]').forEach(d => d.open = false); });
+  root.addEventListener('pointerdown', e => { if (!e.target.matches('.rsz')) return; e.preventDefault();
+    const x0 = e.clientX, w0 = st.c0w, tbl = root.querySelector('table.tt');
+    const mv = ev => { st.c0w = Math.max(160, Math.min(520, w0 + ev.clientX - x0)); tbl.style.setProperty('--c0w', st.c0w + 'px'); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+
+  return { st, render, setData(dates, nodes) { cfg.dates = dates; cfg.nodes = nodes; all.length = 0; walkAll(nodes, 0, null); st.collapsed.clear(); st.checked.clear(); if (!periods().includes(st.agg)) st.agg = 'none'; render(); },
+    // current (aggregated) series of a node, oldest first — used by the linked chart
+    series(n) { const cols = columns(); return { labels: cols.map(c => c.label).reverse(), values: valsFor(n, cols).reverse() }; } };
+}
+
+// T01 data: deposit rates by term, observed on rate-change dates; `bal` = deposit balance (tỷ đồng) used by "BQ gia quyền theo số dư"
+const t01Dates = (() => { let z = 9; const r = () => (z = (z * 16807) % 2147483647) / 2147483647; const out = []; let t = Date.UTC(2024, 0, 5);
+  while (t < Date.UTC(2026, 9, 21)) { out.push(new Date(t).toISOString().slice(0, 10)); t += (18 + Math.floor(r() * 30)) * 864e5; } return out.reverse(); })();
+function t01Nodes(bank) {
+  let id = 0; seed = 101 + bank * 17;
+  const rate = b => { let v = b; return t01Dates.map(() => { if (rnd() < .35) v = Math.max(.1, +(v + (rnd() - .5) * .6).toFixed(1)); return v; }).reverse(); };
+  const bal = b => walk(t01Dates.length, b, b * .06).map(x => Math.max(1, Math.round(x))).reverse();
+  const grp = (name, terms) => ({ id: 'g' + (id++), name, children: terms.map(([n, r0, B]) => ({ id: 'r' + (id++), name: n, vals: rate(r0 + bank * .2), bal: bal(B * (1 + bank * .3)) })) });
+  return [
+    grp('Tiết kiệm', [['Không kỳ hạn', .1, 90000], ['7 ngày', .2, 4000], ['1 tháng', 2.1, 52000], ['3 tháng', 2.4, 61000], ['6 tháng', 3.3, 74000], ['12 tháng', 5.2, 120000], ['24 tháng', 5.5, 38000], ['36 tháng', 5.3, 12000]]),
+    grp('Tiền gửi có kỳ hạn', [['1 tháng', 2.1, 30000], ['3 tháng', 2.4, 26000], ['6 tháng', 3.2, 22000], ['12 tháng', 5.0, 41000]]),
+    grp('Tiết kiệm online', [['1 tháng', 2.3, 15000], ['6 tháng', 3.5, 18000], ['12 tháng', 5.4, 27000]]),
+  ];
+}
+const t01c = mk('t01chart', () => { const sel = t01c?._sel || []; const ser = sel.map(n => t01.series(n));
+  return { ...base(), color: base().color, grid: { left: 32, right: 48, top: 16, bottom: 44, containLabel: true },
+    legend: { bottom: 0, type: 'scroll', icon: 'rect', itemWidth: 14, itemHeight: 6, textStyle: { color: css('--ink-2'), fontSize: 11 } },
+    tooltip: { trigger: 'item', backgroundColor: css('--surface'), borderColor: css('--line-strong'), textStyle: { color: css('--ink-2'), fontSize: 12 },
+      formatter: p => `<div style="font:11px IBM Plex Mono;color:${css('--ink-3')}">${p.name}</div>${p.marker} ${p.seriesName} <b style="font-family:IBM Plex Mono;margin-left:12px">${vn(p.value, 2)}</b>` },
+    xAxis: xCat(ser[0]?.labels || [], { boundaryGap: false, axisLabel: { color: css('--ink-3'), hideOverlap: true } }), yAxis: yVal({ scale: true }),
+    series: sel.map((n, i) => ({ name: `${n.parent.name} · ${n.name}`, type: 'line', smooth: .4, connectNulls: true, showSymbol: ser[i].values.length < 16, symbolSize: 5, lineStyle: { width: 1.75 },
+      data: ser[i].values, endLabel: { show: true, formatter: p => vn(p.value, 2), fontFamily: 'IBM Plex Mono', fontSize: 10, color: 'inherit' } })) }; });
+const t01 = treeTable($('#t01'), { dates: t01Dates, nodes: [], digits: 1, checkable: true, file: 'lai-suat-huy-dong',
+  tools: ['search', '|', 'agg', 'sort', 'depth', '>', 'embed', 'history', 'export', 'report'],
+  onChange: sel => { t01c._sel = sel; const on = sel.length > 0;
+    $('#t01chart').style.display = on ? '' : 'none'; $('#t01empty').style.display = on ? 'none' : '';
+    if (on) { t01c.resize(); t01c.setOption(t01c._opt(), true); } } });
+t01.setData(t01Dates, t01Nodes(0));
+document.querySelectorAll('#t01forms .fchip').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#t01forms .fchip').forEach(x => x.setAttribute('aria-pressed', x === b)); t01.setData(t01Dates, t01Nodes(+b.dataset.bank)); });
+
+// T02 data: quarterly source (Q4/2021 … Q3/2026). Balance sheet rows are stocks (kind: stock), income rows are flows (kind: flow).
+// The "Năm" view is derived the way a filing would be: flows = sum of 4 quarters, stocks = Q4 closing balance.
+const fsQ = Array.from({ length: 20 }, (_, i) => { const d = new Date(Date.UTC(2021, 12 + i * 3, 0)); return d.toISOString().slice(0, 10); }).reverse(); // quarter-end dates, newest first
+const fsY = ['2025-12-31', '2024-12-31', '2023-12-31', '2022-12-31'];
+const fsLabel = d => t02state.p === 'Y' ? d.slice(0, 4) : 'Q' + Math.ceil(+d.slice(5, 7) / 3) + '/' + d.slice(2, 4);
+const sum = a => a.reduce((x, y) => x + y, 0);
+function fsNodes(stmt, per) {
+  let id = 0; seed = stmt === 'bs' ? 211 : 307; const kind = stmt === 'bs' ? 'stock' : 'flow';
+  const quarterly = (b, neg) => Array.from({ length: fsQ.length }, (_, q) => +((neg ? -1 : 1) * b * (kind === 'flow' ? .25 : 1) * Math.pow(1.03, q - 19) * (1 + (rnd() - .5) * .08)).toFixed(1)).reverse();
+  const toYear = vals => fsY.map(y => { const qs = fsQ.map((d, i) => d.slice(0, 4) === y.slice(0, 4) ? vals[i] : null).filter(x => x != null); // newest quarter first
+    return +(kind === 'flow' ? sum(qs) : qs[0]).toFixed(1); });
+  const leaf = (name, b, neg) => { const q = quarterly(b, neg); return { id: 'f' + (id++), name, kind, vals: per === 'Y' ? toYear(q) : q }; };
+  const g = (name, ch) => ({ id: 'f' + (id++), name, children: ch });
+  return stmt === 'bs' ? [
+    g('Tài sản', [leaf('I. Tiền mặt, vàng bạc, đá quý', 4360), leaf('II. Tiền gửi tại NHNN', 82163),
+      g('IV. Tiền, vàng gửi tại các TCTD khác và cho vay các TCTD khác', [leaf('1. Tiền, vàng gửi tại các TCTD khác', 108143), leaf('2. Cho vay các TCTD khác', 6996)]),
+      g('VI. Cho vay khách hàng', [leaf('1. Cho vay khách hàng', 767617), leaf('2. Dự phòng rủi ro cho vay khách hàng', 10498, true)]),
+      g('VIII. Chứng khoán đầu tư', [leaf('1. Chứng khoán sẵn sàng để bán', 145942), leaf('2. Chứng khoán giữ đến ngày đáo hạn', 0), leaf('3. Dự phòng giảm giá chứng khoán đầu tư', 416, true)])]),
+    g('Nợ phải trả và vốn chủ sở hữu', [leaf('I. Tiền gửi của khách hàng', 556420), leaf('II. Phát hành giấy tờ có giá', 149883), leaf('III. Vốn chủ sở hữu', 175904)]),
+  ] : [
+    g('Thu nhập hoạt động', [leaf('1. Thu nhập lãi thuần', 31200), leaf('2. Lãi thuần từ hoạt động dịch vụ', 9210), leaf('3. Lãi thuần từ kinh doanh ngoại hối', 1120), leaf('4. Lãi/lỗ thuần từ chứng khoán đầu tư', 340, true)]),
+    g('Chi phí', [leaf('5. Chi phí hoạt động', 12800, true), leaf('6. Chi phí dự phòng rủi ro tín dụng', 3500, true)]),
+    leaf('Lợi nhuận trước thuế', 27500), leaf('Lợi nhuận sau thuế', 21800),
+  ];
+}
+const t02state = { k: 'bs', p: 'Y' };
+const t02 = treeTable($('#t02'), { dates: fsY, nodes: [], digits: 1, sumGroups: true, file: 'bao-cao-tai-chinh', fn: 'auto',
+  span: () => t02state.p, periods: () => t02state.p === 'Q' ? ['none', 'Y'] : ['none'], fmt: fsLabel, noneLabel: 'Theo kỳ báo cáo',
+  tools: ['search', '|', 'agg', '>', 'expand', 'export'] });
+const t02load = () => t02.setData(t02state.p === 'Y' ? fsY : fsQ, fsNodes(t02state.k, t02state.p));
+t02load();
+document.querySelectorAll('#t02tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#t02tabs button').forEach(x => x.setAttribute('aria-selected', x === b)); t02state.k = b.dataset.k; t02load(); });
+document.querySelectorAll('#t02seg button').forEach(b => b.onclick = () => { document.querySelectorAll('#t02seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); t02state.p = b.dataset.p; t02load(); });
+
+
+// ---------- T03 cycle monitor — DESIGN-SPEC.md §6.6 ----------
+(() => {
+  const root = $('#t03');
+  const st = { q: '', win: 60, vs: 12, n: 12, scale: 'strip', color: 'dir', filter: 'all', sort: 'def', group: true, open: new Set(), agg: 'none', fn: 'auto', tf: 'none' };
+  const M = 130; // monthly observations, 2016-01 … 2026-10
+  const tDates = Array.from({ length: M }, (_, i) => new Date(Date.UTC(2016, i + 1, 0)).toISOString().slice(0, 10)).reverse(); // month-ends, newest first
+  const PM = { none: 1, Q: 3, Y: 12 }; // months per period
+  // how each indicator aggregates under "Tự động": policy rates / credit & M2 growth are end-of-period levels, market prices and growth indices average, FDI is a monthly amount
+  const KIND = { 'Lãi suất điều hành': 'stock', 'Tăng trưởng tín dụng': 'stock', 'Cung tiền M2': 'stock', 'FDI giải ngân': 'flow' };
+  seed = 404;
+  // [name, category, unit, start, volatility, higher-is-good (+1/-1/0), step]
+  const IND = [
+    ['Lãi suất điều hành', 'Tiền tệ', '%', 6.25, .25, 0, .25], ['Tăng trưởng tín dụng', 'Tiền tệ', '%', 17, .8, 1], ['Cung tiền M2', 'Tiền tệ', '%', 16, .9, 0],
+    ['Lợi suất TPCP 10 năm', 'Tiền tệ', '%', 6.5, .18, -1], ['Tỷ giá USD/VND', 'Tiền tệ', '', 22300, 90, -1],
+    ['CPI', 'Giá cả', '%', 1.2, .35, -1], ['Lạm phát cơ bản', 'Giá cả', '%', 1.8, .2, -1],
+    ['PMI sản xuất', 'Sản xuất', 'điểm', 51, 1.4, 1], ['Chỉ số IIP', 'Sản xuất', '%', 8, 2.5, 1],
+    ['Bán lẻ hàng hóa & dịch vụ', 'Tiêu dùng', '%', 10, 2.2, 1], ['Xuất khẩu', 'Thương mại', '%', 8, 5, 1], ['Nhập khẩu', 'Thương mại', '%', 9, 5, 0],
+    ['FDI giải ngân', 'Đầu tư', 'tỷ USD', 1.2, .25, 1],
+  ].map(([name, cat, unit, b, vol, good, step]) => { let s = walk(M, b, vol); if (step) s = s.map(v => Math.round(v / step) * step); if (name === 'PMI sản xuất') s = s.map(v => Math.min(56, Math.max(44, v)));
+    s = s.map(v => +v.toFixed(unit === '' ? 0 : 2)); return { name, cat, unit, s, sDesc: [...s].reverse(), good, kind: KIND[name] ?? 'mean' }; });
+  const cats = [...new Set(IND.map(d => d.cat))];
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const unitOf = d => ['pct', 'yoy'].includes(st.tf) ? '%' : st.fn === 'count' && st.tf === 'none' ? '' : d.unit;
+  const digitsOf = d => { const u = unitOf(d); return u === '' ? 0 : u === 'tỷ USD' ? 2 : 1; };
+  const fmtV = (d, v) => v == null ? '—' : vn(v, digitsOf(d));
+  const chgUnit = d => { const u = unitOf(d); return u === '%' ? ' pp' : u === '' ? '' : ' ' + u; };
+  const cols = () => aggColumns(tDates, { agg: st.agg, span: 'M', fmt: d => d.slice(5, 7) + '/' + d.slice(0, 4) });
+  // aggregated series, oldest first; drops empty periods and, for sum-like values, partial ones (a 1-month "quarter" is not comparable)
+  const series = (d, cs) => { const v = aggValues({ vals: d.sDesc, kind: d.kind }, tDates, cs, st), sl = sumLikeFn(st.fn, d.kind);
+    const keep = cs.map((c, i) => ({ label: c.label, v: v[i], partial: c.partial })).reverse().filter(x => x.v != null && !(sl && x.partial));
+    return { s: keep.map(x => x.v), labels: keep.map(x => x.label), partialLast: keep.at(-1)?.partial }; };
+
+  const stats = (d, cs) => { const ser = series(d, cs), s = ser.s, L = s.length; if (L < 2) return null;
+    const pm = PM[st.agg], win = st.win ? s.slice(-Math.max(2, Math.round(st.win / pm))) : s, vsN = Math.max(1, Math.round(st.vs / pm));
+    const min = Math.min(...win), max = Math.max(...win), span = max - min || 1, last = s[L - 1], ago = s[L - 1 - vsN] ?? null;
+    const chg = ago == null ? 0 : +(last - ago).toFixed(digitsOf(d)), dir = Math.sign(chg); // direction from the displayed (rounded) change
+    const pos = clamp((last - min) / span);
+    return { win, min, max, last, ago, chg, dir, vsN, tone: st.color === 'dir' ? dir : dir * d.good,
+      pos, agoPos: ago == null ? pos : clamp((ago - min) / span), agoOut: ago != null && (ago < min || ago > max),
+      pctl: Math.round(win.filter(x => x <= last).length / win.length * 100), z: Math.abs(chg) / span,
+      strip: s.slice(-st.n), from: ser.labels[L - win.length], to: ser.labels[L - 1], partialLast: ser.partialLast, mean: sum(win) / win.length }; };
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const toneVar = t => t > 0 ? '--pos' : t < 0 ? '--neg' : '--mid';
+  const quint = (v, arr, S) => { if (st.scale === 'range') return Math.min(4, Math.floor(clamp((v - S.min) / ((S.max - S.min) || 1)) * 5));
+    const sorted = [...arr].sort((a, b) => a - b); return Math.min(4, Math.floor(sorted.indexOf(v) / arr.length * 5)); };
+  const FILTERS = { all: ['Tất cả', () => true], up: ['Đang tăng', S => S.dir > 0], down: ['Đang giảm', S => S.dir < 0], top: ['Gần đỉnh (≥ P80)', S => S.pos >= .8], bottom: ['Gần đáy (≤ P20)', S => S.pos <= .2] };
+  const SORTS = { def: 'Mặc định (theo nhóm)', posd: 'Vị trí: cao → thấp', posa: 'Vị trí: thấp → cao', move: 'Biến động lớn nhất', az: 'Tên A → Z' };
+  const WINS = { 12: '1 năm', 36: '3 năm', 60: '5 năm', 120: '10 năm', 0: 'Toàn bộ' };
+  const VSS = { 1: '1 tháng trước', 3: '3 tháng trước', 6: '6 tháng trước', 12: '1 năm trước' };
+  const opt = (k, v, label, extra = '') => `<button class="opt" role="menuitemradio" data-k="${k}" data-v="${v}" aria-checked="${String(st[k]) === String(v)}" ${extra}>${label}</button>`;
+  const vsOk = k => +k >= PM[st.agg] && +k % PM[st.agg] === 0;
+  const menu = (label, val, body, right) => `<details class="menu"><summary>${label} <b>${val}</b>${ic('chevron-down', 'chev')}</summary><div class="pop${right ? ' right' : ''}" role="menu">${body}</div></details>`;
+
+  function sparkSVG(d, S) {
+    const W = 600, H = 90, n = S.win.length, x = i => 4 + i * (W - 8) / (n - 1), y = v => 8 + (1 - (v - S.min) / ((S.max - S.min) || 1)) * (H - 16);
+    const path = S.win.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+    const ai = n - 1 - S.vsN;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Diễn biến ${esc(d.name)} ${S.from}–${S.to}">
+      <line x1="0" x2="${W}" y1="${y(S.max)}" y2="${y(S.max)}" stroke="var(--line-strong)" stroke-dasharray="3 3"/><line x1="0" x2="${W}" y1="${y(S.min)}" y2="${y(S.min)}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+      <line x1="0" x2="${W}" y1="${y(S.mean)}" y2="${y(S.mean)}" stroke="var(--mid)" stroke-width=".75"/>
+      <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="1.75"/>
+      ${ai >= 0 && S.ago != null ? `<circle cx="${x(ai)}" cy="${y(S.ago)}" r="4" fill="var(--surface)" stroke="var(--ink-3)" stroke-width="1.5"/>` : ''}
+      <circle cx="${x(n - 1)}" cy="${y(S.last)}" r="4.5" fill="var(--ink)"/>
+      <text x="4" y="${y(S.max) - 2}" font-size="9" font-family="IBM Plex Mono" fill="var(--ink-3)">max ${fmtV(d, S.max)}</text>
+      <text x="4" y="${y(S.min) + 10}" font-size="9" font-family="IBM Plex Mono" fill="var(--ink-3)">min ${fmtV(d, S.min)}</text></svg>`;
+  }
+
+  function render() {
+    const cs = cols(), rows = IND.map(d => ({ d, S: stats(d, cs) })).filter(r => r.S);
+    const q = st.q.trim().toLowerCase();
+    let shown = rows.filter(r => (!q || r.d.name.toLowerCase().includes(q)) && FILTERS[st.filter][1](r.S));
+    const cmp = { posd: (a, b) => b.S.pos - a.S.pos, posa: (a, b) => a.S.pos - b.S.pos, move: (a, b) => b.S.z - a.S.z, az: (a, b) => a.d.name.localeCompare(b.d.name, 'vi') }[st.sort];
+    if (cmp) shown.sort(cmp);
+    const groupOn = st.group && st.sort === 'def';
+    const counts = Object.fromEntries(Object.entries(FILTERS).map(([k, [, f]]) => [k, rows.filter(r => f(r.S)).length]));
+    const rowHTML = ({ d, S }) => { const id = IND.indexOf(d), open = st.open.has(id), tv = `var(${toneVar(S.tone)})`;
+      const a = Math.min(S.agoPos, S.pos) * 100, b = Math.max(S.agoPos, S.pos) * 100;
+      const strip = S.strip.map(v => `<b style="background:var(--q${quint(v, S.strip, S)})" title="${fmtV(d, v)}"></b>`).join('');
+      return `<tr class="row" data-row="${id}" aria-expanded="${open}" tabindex="0">
+        <td><div class="nm">${esc(d.name)}</div><div class="sub">${S.to}${S.partialLast ? `<span title="Kỳ chưa đủ: mới có ${S.partialLast} tháng">*</span>` : ''} · ${esc(d.cat)}</div></td>
+        <td class="num" style="white-space:nowrap">${fmtV(d, S.last)}<span class="unit">${esc(unitOf(d))}</span></td>
+        <td class="hide-sm"><div class="chg" style="color:${tv}">${S.dir > 0 ? '▲' : S.dir < 0 ? '▼' : '•'} ${S.chg > 0 ? '+' : ''}${fmtV(d, S.chg)}${chgUnit(d)}<small>so với ${VSS[st.vs]}</small></div></td>
+        <td><div class="rng"><span>${fmtV(d, S.min)}</span><div class="tr"><span class="seg" style="left:${a}%;width:${b - a}%;background:${tv}"></span>
+          <span class="ring" style="left:${S.agoPos * 100}%${S.agoOut ? ';border-style:dashed' : ''}" title="${VSS[st.vs]}: ${fmtV(d, S.ago)}"></span><span class="dot" style="left:${S.pos * 100}%" title="Mới nhất: ${fmtV(d, S.last)}"></span></div><span>${fmtV(d, S.max)}</span></div>
+          <div class="pctl">${S.from} – ${S.to} · P${S.pctl}</div></td>
+        <td class="hide-sm"><div class="heat">${strip}</div></td></tr>`
+        + (open ? `<tr class="detail"><td colspan="5"><div class="dgrid">${sparkSVG(d, S)}<div class="dstats">
+          <span>Mới nhất</span><b>${fmtV(d, S.last)}</b><span>${VSS[st.vs]}</span><b>${fmtV(d, S.ago)}</b><span>Trung bình khoảng</span><b>${fmtV(d, S.mean)}</b>
+          <span>Thấp / cao nhất</span><b>${fmtV(d, S.min)} / ${fmtV(d, S.max)}</b><span>Phân vị</span><b>P${S.pctl}</b>
+          <span>Chiều tốt</span><b>${d.good > 0 ? 'Cao là tốt' : d.good < 0 ? 'Thấp là tốt' : 'Trung tính'}</b></div></div></td></tr>` : ''); };
+    let body = '';
+    if (!shown.length) body = `<tr><td colspan="5" style="color:var(--ink-3)">Không có chỉ báo khớp bộ lọc.</td></tr>`;
+    else if (groupOn) cats.forEach(c => { const rs = shown.filter(r => r.d.cat === c); if (rs.length) body += `<tr class="cat"><td colspan="5">${esc(c)} · ${rs.length}</td></tr>` + rs.map(rowHTML).join(''); });
+    else body = shown.map(rowHTML).join('');
+
+    const focused = document.activeElement?.closest?.('.tt-search') && root.contains(document.activeElement);
+    root.innerHTML = `
+      <div class="cm-sum" role="group" aria-label="Lọc nhanh">${Object.entries(FILTERS).map(([k, [l]]) => `<button data-k="filter" data-v="${k}" aria-pressed="${st.filter === k}">${l} <b>${counts[k]}</b></button>`).join('')}</div>
+      <div class="tt-wrap"><div class="tt-bar" role="toolbar" aria-label="Tùy chọn cycle monitor">
+        <label class="tt-search">${ic('search')}<input type="search" placeholder="Tìm chỉ báo" aria-label="Tìm chỉ báo" value="${esc(st.q)}"></label><span class="sep"></span>
+        ${aggMenu(st, { periods: ['none', 'Q', 'Y'], noneLabel: 'Theo tháng', defFn: 'auto', hasBal: false, hasKind: true, opt })}
+        ${menu('<span class="k">Khoảng</span>', WINS[st.win], `<div class="lab">Khoảng tham chiếu min–max</div>${Object.entries(WINS).sort((a, b) => (+a[0] || 999) - (+b[0] || 999)).map(([k, l]) => opt('win', k, l)).join('')}<div class="note">Thanh vị trí và phân vị tính trong khoảng này.</div>`)}
+        ${menu('<span class="k">So với</span>', VSS[st.vs], `<div class="lab">Mốc so sánh (vòng tròn)</div>${Object.entries(VSS).map(([k, l]) => opt('vs', k, l, vsOk(k) ? '' : 'disabled title="Không chia hết cho kỳ đang gom"')).join('')}`)}
+        ${menu('<span class="k">Dải</span>', st.n + ' kỳ', `<div class="lab">Số kỳ trong dải nhiệt</div>${[6, 12, 24].map(n => opt('n', n, n + ' kỳ gần nhất')).join('')}<div class="lab">Thang màu dải</div>${opt('scale', 'strip', 'Xếp hạng trong dải')}${opt('scale', 'range', 'Theo khoảng tham chiếu')}`)}
+        ${menu('<span class="k">Màu</span>', st.color === 'dir' ? 'Hướng' : 'Tốt / xấu', `<div class="lab">Tô màu thay đổi</div>${opt('color', 'dir', 'Theo hướng (tăng xanh, giảm cam)')}${opt('color', 'good', 'Theo tốt / xấu của chỉ báo')}<div class="note">Ví dụ CPI giảm = tốt → xanh.</div>`)}
+        ${menu(ic('arrow-up-down'), SORTS[st.sort], Object.entries(SORTS).map(([k, l]) => opt('sort', k, l)).join('') + `<label class="tog"><input type="checkbox" data-group ${st.group ? 'checked' : ''}> Nhóm theo danh mục</label>`)}
+        <span class="grow"></span>
+        <button class="tbtn" data-act="openall">Mở tất cả</button><button class="tbtn" data-act="closeall">Đóng tất cả</button>
+        <button class="tbtn" data-act="csv">${ic('download')} CSV</button></div>
+      ${aggIsDefault(st, 'auto') ? '' : `<div class="tt-cap"><b>${aggTitleOf(st, 'Theo tháng')}</b> — ${aggFormulaOf(st)}. Khoảng tham chiếu, mốc so sánh và dải nhiệt tính trên kỳ đã gom${['sum', 'count'].includes(st.fn) || st.fn === 'auto' ? '; kỳ chưa đủ của giá trị cộng dồn bị bỏ qua' : ''}.</div>`}
+      <div class="cm-legend"><span><i class="o"></i> ${VSS[st.vs]}</span><span><i class="d"></i> Mới nhất</span>
+        <span>Thấp <span class="ramp">${[0, 1, 2, 3, 4].map(i => `<i style="background:var(--q${i})"></i>`).join('')}</span> Cao</span>
+        <span>Đoạn màu: <span style="color:var(--pos)">■</span> ${st.color === 'dir' ? 'tăng' : 'cải thiện'} · <span style="color:var(--neg)">■</span> ${st.color === 'dir' ? 'giảm' : 'xấu đi'}</span></div>
+      <div class="tt-scroll" style="max-height:560px"><table class="cm"><thead><tr><th>Chỉ báo</th><th style="text-align:right">Mới nhất</th><th class="hide-sm">Thay đổi</th><th>Vị trí trong khoảng</th><th class="hide-sm">${st.n} kỳ gần nhất</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+    if (focused) { const i = root.querySelector('.tt-search input'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    icons();
+  }
+
+  const csv = () => { const cs = cols(); const rows = IND.map(d => [d, stats(d, cs)]).filter(([, S]) => S).map(([d, S]) => [d.name, d.cat, unitOf(d), S.to, S.last, S.ago ?? '', +S.chg.toFixed(4), S.min, S.max, S.pctl]);
+    const text = [['Chỉ báo', 'Danh mục', 'Đơn vị', 'Kỳ', 'Mới nhất', VSS[st.vs], 'Thay đổi', 'Min', 'Max', 'Phân vị'], ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })); a.download = 'cycle-monitor.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  const toggleRow = id => { st.open.has(id) ? st.open.delete(id) : st.open.add(id); render(); };
+  root.addEventListener('click', e => {
+    const t = e.target.closest('[data-k],[data-act],[data-row]'); if (!t) return;
+    if (t.dataset.k) { if (t.disabled) return; const k = t.dataset.k, v = t.dataset.v; st[k] = ['win', 'vs', 'n'].includes(k) ? +v : (k === 'filter' && st.filter === v ? 'all' : v);
+      if (k === 'agg' && !vsOk(st.vs)) st.vs = 12; } // keep the comparison point a whole number of periods
+    else if (t.dataset.act === 'openall') IND.forEach((_, i) => st.open.add(i));
+    else if (t.dataset.act === 'closeall') st.open.clear();
+    else if (t.dataset.act === 'csv') return csv();
+    else if (t.dataset.row) return toggleRow(+t.dataset.row);
+    render(); });
+  root.addEventListener('keydown', e => { const r = e.target.closest?.('[data-row]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleRow(+r.dataset.row); root.querySelector(`[data-row="${r.dataset.row}"]`)?.focus(); } });
+  root.addEventListener('change', e => { if (e.target.matches('[data-group]')) { st.group = e.target.checked; render(); } });
+  root.addEventListener('input', e => { if (e.target.matches('.tt-search input')) { st.q = e.target.value; render(); } });
+  root.addEventListener('toggle', e => { if (e.target.open) root.querySelectorAll('details.menu[open]').forEach(d => d !== e.target && (d.open = false)); }, true);
+  document.addEventListener('click', e => { if (!root.contains(e.target)) root.querySelectorAll('details.menu[open]').forEach(d => d.open = false); });
+  render();
+})();
+
+
+// Self-check for "Gom kỳ": open chart-gallery.html?selftest — result in console + tab title.
+if (location.search.includes('selftest')) {
+  const near = (got, exp) => got.length === exp.length && got.every((g, i) => exp[i] == null ? g == null : g != null && Math.abs(g - exp[i]) < 1e-9);
+  const run = (dates, node, cfg, cases) => { const tb = treeTable(document.createElement('div'), { dates, nodes: [], tools: ['agg'], ...cfg }); tb.setData(dates, [node]);
+    return Object.entries(cases).filter(([k, exp]) => { const [agg, fn, tf] = k.split('/'); Object.assign(tb.st, { agg, fn, tf }); return !near(tb.series(node).values, exp); }).map(([k]) => k); };
+  // A: irregular observations, monthly grouping (Jan: 01-01=1, 01-11=2, 01-31=3; Feb: 02-10=4), balances as weights
+  const bad = run(['2026-02-10', '2026-01-31', '2026-01-11', '2026-01-01'], { id: 'a', name: 'a', vals: [4, 3, 2, 1], bal: [1, 2, 1, 1] }, {}, {
+    'M/last/none': [3, 4], 'M/first/none': [1, 4], 'M/mean/none': [2, 4], 'M/twavg/none': [53 / 31, 31 / 10], 'M/bwavg/none': [9 / 4, 4],
+    'M/min/none': [1, 4], 'M/max/none': [3, 4], 'M/sum/none': [6, 4], 'M/count/none': [3, 1],
+    'M/sum/cumsum': [6, 10], 'M/sum/ytd': [6, 10], 'M/sum/diff': [null, -2], 'M/sum/pct': [null, -100 / 3], 'M/sum/avg2': [null, 5] });
+  // B: quarterly flow 1…8 (Q1/24 … Q4/25) and the same numbers as a stock
+  const qd = ['2025-12-31', '2025-09-30', '2025-06-30', '2025-03-31', '2024-12-31', '2024-09-30', '2024-06-30', '2024-03-31'];
+  const flow = { id: 'f', name: 'f', kind: 'flow', vals: [8, 7, 6, 5, 4, 3, 2, 1] }, stock = { ...flow, id: 's', kind: 'stock' };
+  bad.push(...run(qd, flow, { span: 'Q' }, {
+    'none/auto/ttm': [null, null, null, 10, 14, 18, 22, 26], 'none/auto/yoy': [null, null, null, null, 400, 200, 400 / 3, 100],
+    'none/auto/yoydiff': [null, null, null, null, 4, 4, 4, 4], 'Y/auto/none': [10, 26], 'Y/auto/yoy': [null, 160], 'none/auto/ytd': [1, 3, 6, 10, 5, 11, 18, 26] }).map(k => 'flow ' + k));
+  bad.push(...run(qd, stock, { span: 'Q' }, { 'Y/auto/none': [4, 8], 'Y/auto/avg2': [null, 6] }).map(k => 'stock ' + k));
+  // C: Q4/23 … Q2/25 — 2023 and 2025 are partial: flow YoY must skip them, stock YoY must not
+  const pd = qd.slice(2).concat('2023-12-31'), pv = [6, 5, 4, 3, 2, 1, 1];
+  bad.push(...run(pd, { ...flow, id: 'p', vals: pv }, { span: 'Q' }, { 'Y/auto/none': [1, 10, 11], 'Y/auto/yoy': [null, null, null] }).map(k => 'partial-flow ' + k));
+  bad.push(...run(pd, { ...stock, id: 'q', vals: pv }, { span: 'Q' }, { 'Y/auto/none': [1, 4, 6], 'Y/auto/yoy': [null, 300, 50] }).map(k => 'partial-stock ' + k));
+  console[bad.length ? 'error' : 'log']('Gom kỳ selftest:', bad.length ? 'FAIL ' + bad.join(', ') : 'all 26 cases OK');
+  document.title = (bad.length ? '✗ ' : '✓ ') + document.title;
+}
+
+
+// ---------- L01–L08 dashboard layout wireframes — DESIGN-SPEC.md §11 ----------
+const LINE = '<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,30 12,26 24,28 36,18 48,21 60,12 72,15 84,8 100,10" fill="none" stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+const LAYOUTS = [
+  { id: 'L01', name: 'Overview · Tổng quan', q: 'Toàn cảnh đang thế nào?', cols: '2fr 1fr', rows: '22px 44px 1fr 64px 40px', areas: ['h h', 'k k', 'm r', 't t', 'c c'],
+    b: { h: ['hd', 'Việt Nam · Tháng 10/2026 · cập nhật'], k: ['boxes', ['GDP', 'CPI', 'Tín dụng', 'Tỷ giá']], m: ['main', 'Chỉ báo chính (C01)'], r: ['rows', 'Read-out: tăng / giảm, gần đỉnh / đáy (C14)'], t: ['rows', 'Cycle monitor rút gọn (T03)'], c: ['rows', 'Danh mục dữ liệu (C12)'] },
+    steps: ['Header: chọn nền kinh tế, kỳ, cập nhật', 'Hàng 4 thẻ số liệu (K01)', '8 + 4: biểu đồ chính | danh sách read-out', 'Cycle monitor 8–12 dòng, link "Xem tất cả"', 'Danh mục dữ liệu theo nhóm'],
+    comps: 'K01 · C01 · C14 · T03 · C12', avoid: 'Lưới thẻ KPI bằng nhau, mỗi thẻ một sparkline' },
+  { id: 'L02', name: 'Detail · Chi tiết chỉ tiêu', q: 'Một chỉ tiêu diễn biến ra sao?', cols: '2fr 1fr', rows: '36px 22px 1fr 60px 40px', areas: ['h h', 'f f', 'm s', 't t', 'x r'],
+    b: { h: ['hd', 'Tên chỉ tiêu · giá trị mới nhất · nguồn · Tải'], f: ['filter', 'Khoảng · Gom kỳ · So với'], m: ['main', 'Biểu đồ chính, vòng = mốc so sánh (C01/C02)'], s: ['rows', 'Thấp · cao · trung bình · phân vị'], t: ['rows', 'Bảng theo kỳ, mới nhất trước'], x: ['text', 'Phương pháp'], r: ['rows', 'Chỉ tiêu liên quan'] },
+    steps: ['Header với giá trị mới nhất lớn (mono 32) và thay đổi kèm mốc', 'Thanh dính: khoảng thời gian · Gom kỳ · so với', '8 + 4: biểu đồ chính | thống kê', 'Bảng số liệu theo kỳ', '7 + 5: phương pháp | chỉ tiêu liên quan'],
+    comps: 'C01 · C02 · T01 (1 dòng) · Gom kỳ §7', avoid: 'Đặt bộ lọc riêng trong từng thẻ' },
+  { id: 'L03', name: 'Explorer · Bảng dữ liệu', q: 'Tôi cần số liệu cụ thể, tự chọn để vẽ', cols: '120px 1fr', rows: '22px 1fr 22px 1.3fr', areas: ['n h', 'n m', 'n f', 'n t'],
+    b: { n: ['nav', 'Cây bộ dữ liệu'], h: ['hd', 'Tên bộ dữ liệu · nguồn · cập nhật'], m: ['main', 'Biểu đồ explorer, trống tới khi tick (C17)'], f: ['filter', 'Dạng số liệu · toolbar bảng'], t: ['rows', 'Bảng cây, cuộn bên trong (T01)'] },
+    steps: ['Sidebar: cây bộ dữ liệu có số đếm', 'Biểu đồ explorer với trạng thái trống, tối đa 8 đường', 'Chip dạng số liệu + toolbar bảng', 'Bảng cây chiếm phần còn lại, header và cột tên cố định'],
+    comps: 'C17 · T01', avoid: 'Biểu đồ vẽ sẵn mọi dòng; bảng không cố định header' },
+  { id: 'L04', name: 'Comparison · So sánh', q: 'A so với B, C thế nào?', cols: '2fr 1fr', rows: '26px 1fr 64px 44px', areas: ['h h', 'm m', 't r', 's s'],
+    b: { h: ['filter', 'Thực thể A · B · C · chỉ tiêu · kỳ'], m: ['main', 'Một biểu đồ, thực thể trọng tâm màu nhấn (C03)'], t: ['rows', 'Bảng so sánh: mới nhất, Δ kỳ trước, Δ cùng kỳ, hạng'], r: ['rows', 'Xếp hạng (C12)'], s: ['boxes', ['A', 'B', 'C', 'D']] },
+    steps: ['Chọn tối đa 8 thực thể, thực thể trọng tâm đứng đầu', 'Biểu đồ chung một trục: trọng tâm màu nhấn, còn lại trung tính', '8 + 4: bảng so sánh | xếp hạng', 'Tùy chọn: small multiples cùng thang đo'],
+    comps: 'C03 · C17 · C12 · C19', avoid: 'Mỗi thực thể một màu bão hòa (cầu vồng)' },
+  { id: 'L05', name: 'Profile · Hồ sơ', q: 'Thực thể này là ai, khỏe không?', cols: '2fr 1fr', rows: '34px 18px 40px 1fr 56px', areas: ['h h', 'b b', 'k k', 'm r', 'p p'],
+    b: { h: ['hd', 'TCB · Ngân hàng · HOSE · giá, thay đổi'], b: ['filter', 'Tổng quan · Tài chính · Kỹ thuật · Hồ sơ'], k: ['boxes', ['Thu nhập', 'Lợi nhuận', 'ROE', 'Nợ xấu']], m: ['main', 'Panel chính (C11)'], r: ['rows', 'Chỉ số chính'], p: ['rows', 'Báo cáo tài chính (T02)'] },
+    steps: ['Header nhận diện: tên, mã, ngành, sàn dạng chữ thường', 'Tab có số đếm', 'Hàng thẻ số liệu (K01)', '8 + 4: panel chính | chỉ số chính', 'Các panel tiếp theo một cột; tab Tài chính dùng T02'],
+    comps: 'K01 · C11 · C09 · C10 · T02', avoid: 'Badge PRO / QUÝ, nút gradient' },
+  { id: 'L06', name: 'Monitor · Theo dõi', q: 'Có gì thay đổi bất thường?', cols: '3fr 1fr', rows: '26px 22px 1fr', areas: ['h h', 'f f', 't a'],
+    b: { h: ['filter', 'Danh sách · lọc nhanh: tăng · giảm · gần đỉnh · gần đáy'], f: ['filter', 'Khoảng · so với · gom kỳ · màu · sắp xếp'], t: ['rows', 'Bảng monitor, mở rộng từng dòng (T03)'], a: ['rows', 'Thay đổi đáng chú ý'] },
+    steps: ['Lọc nhanh dạng pill có số đếm', 'Toolbar tùy chọn monitor', '9 + 3: bảng monitor | 5 thay đổi lớn nhất', 'Dải vị trí vòng-chấm là điểm nhấn duy nhất'],
+    comps: 'T03 · C15 · C16', avoid: 'Thêm biểu đồ lớn cạnh bảng' },
+  { id: 'L07', name: 'Screener · Sàng lọc', q: 'Thực thể nào thỏa điều kiện?', cols: '1fr 3fr', rows: '26px 64px 1fr', areas: ['f h', 'f m', 'f t'],
+    b: { f: ['filter', 'Bộ lọc: nhóm tiêu chí, thanh trượt, Đặt lại'], h: ['hd', '128 / 1.612 mã · sắp xếp · cột · lưu'], m: ['main', 'Phân phối tiêu chí, vùng chọn màu nhấn'], t: ['rows', 'Bảng kết quả (C16 cho cột tiêu chí)'] },
+    steps: ['3 + 9: cột bộ lọc 240–280px | kết quả', 'Đầu kết quả: số lượng, sắp xếp, chọn cột, lưu', 'Biểu đồ phân phối nhỏ 120–160px', 'Bảng kết quả là phần chính'],
+    comps: 'C16 · T01 (phẳng)', avoid: 'Tô nền nhiệt cho mọi cột' },
+  { id: 'L08', name: 'Brief · Bản tin', q: 'Kỳ này có gì quan trọng?', cols: '3fr 1fr', rows: '32px 34px 40px 1fr 36px 36px', areas: ['h .', 'k o', 'x o', 'm m', 'y o', 'c o'],
+    b: { h: ['hd', 'Tháng 10/2026: tín dụng tăng nhanh nhất từ đầu năm'], k: ['boxes', ['GDP', 'CPI', 'Tín dụng']], x: ['text', ''], m: ['main', 'Biểu đồ chính tràn rộng + một dòng kết luận'], y: ['text', ''], c: ['rows', 'Bảng ngắn / danh sách'], o: ['rows', 'Mục lục · số liệu chính'] },
+    steps: ['Cột đọc 680px, cột phải 240px mục lục', 'Tiêu đề là kỳ + nhận định', '3 số liệu chính', 'Đoạn văn, một biểu đồ chính tràn rộng', 'Hình phụ nằm trong cột đọc, mỗi hình có câu kết luận và nguồn'],
+    comps: 'K01 · C01 · C12', avoid: 'Hình minh họa trang trí, nhiều biểu đồ cùng cỡ' },
+];
+$('#layouts').innerHTML = LAYOUTS.map(L => {
+  const blocks = Object.entries(L.b).map(([a, [kind, label]]) => kind === 'boxes'
+    ? `<div class="boxes" style="grid-area:${a}">${label.map(x => `<i>${esc(x)}</i>`).join('')}</div>`
+    : `<div class="${kind}" style="grid-area:${a}">${esc(label)}${kind === 'main' ? LINE : ''}</div>`).join('');
+  return `<article class="card wide" data-id="${L.id}" data-f="layout">
+    <div class="card-hd"><span class="id">${L.id}</span><div><h3>${esc(L.name)}</h3><p>Câu hỏi: ${esc(L.q)}</p></div><span class="tag">§11.2</span></div>
+    <div class="body"><div class="lay">
+      <div class="wf" role="img" aria-label="Wireframe ${esc(L.name)}" style="grid-template-columns:${L.cols};grid-template-rows:${L.rows};grid-template-areas:${L.areas.map(r => `'${r}'`).join(' ')}">${blocks}</div>
+      <div class="anat"><ol>${L.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+        <dl><dt>Thành phần</dt><dd><code>${esc(L.comps)}</code></dd><dt>Tránh</dt><dd>${esc(L.avoid)}</dd></dl></div>
+    </div></div>
+    <div class="card-ft"><span>Biểu đồ chính duy nhất mang màu nhấn; mọi khối khác trung tính</span><button class="pick">Chọn</button></div></article>`; }).join('');
+
+// render / theme
+const render = () => charts.forEach(c => { try { c.setOption(c._opt(), true); } catch (e) { console.error(c.getDom().id, e); } });
+render();
+addEventListener('resize', () => charts.forEach(c => { try { c.resize(); } catch (e) { console.error(e); } }));
+$('#theme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; render(); };
+
+// filters
+document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('.card').forEach(c => { c.style.display = b.dataset.f === 'all' || c.dataset.f.split(' ').includes(b.dataset.f) ? '' : 'none'; });
+  charts.forEach(c => c.resize());
+});
+
+// ---------- Prompt export: card(s) → self-contained prompt, with or without ECharts ----------
+let pmode = 'echarts';
+const EC_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/echarts/6.1.0/echarts.min.js';
+const liveUrl = /^https:/.test(location.protocol) ? location.origin + location.pathname : '';
+const specUrl = liveUrl ? liveUrl.replace(/[^/]*$/, 'DESIGN-SPEC.md') : 'DESIGN-SPEC.md';
+const tokenCss = () => [...document.styleSheets].flatMap(sh => { try { return [...sh.cssRules]; } catch { return []; } })
+  .filter(r => r.selectorText?.startsWith(':root[data-theme')).map(r => r.cssText.replace(/; /g, ';\n  ')).join('\n');
+// option → JS literal; functions keep their source, long arrays are cut to a sample
+const LIT_MAX = 24;
+const lit = (v, ind = '') => {
+  if (typeof v === 'function') return v.toString();
+  if (v instanceof echarts.graphic.LinearGradient) return `new echarts.graphic.LinearGradient(${v.x}, ${v.y}, ${v.x2}, ${v.y2}, ${lit(v.colorStops, ind)})`;
+  if (Array.isArray(v)) { const cut = v.length > LIT_MAX; return `[${(cut ? v.slice(0, LIT_MAX) : v).map(x => lit(x, ind + '  ')).join(', ')}${cut ? `, /* … ${v.length - LIT_MAX} more */` : ''}]`; }
+  if (v && typeof v === 'object') { const ent = Object.entries(v).filter(([, x]) => x !== undefined); if (!ent.length) return '{}';
+    return `{\n${ent.map(([k, x]) => `${ind}  ${/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)}: ${lit(x, ind + '  ')}`).join(',\n')}\n${ind}}`; }
+  return JSON.stringify(v);
+};
+document.querySelectorAll('.card').forEach(c => { c.id ||= c.dataset.id; });
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+const lazyOpts = { c42: opt42 };
+const cardOpts = card => [...card.querySelectorAll('.chart')].map(el => { const c = charts.find(x => x.getDom() === el); const f = c?._opt || lazyOpts[el.id]; return f && [el.id, f()]; }).filter(Boolean);
+// tables: header + 3 rows + control labels (full table markup is long and repetitive)
+const cardHtml = card => { const b = card.querySelector('.body')?.cloneNode(true); if (!b) return '';
+  b.querySelectorAll('.chart').forEach(el => { el.replaceChildren(); el.removeAttribute('_echarts_instance_'); });
+  b.querySelectorAll('svg').forEach(el => el.replaceWith(document.createComment(' icon ')));
+  const t = b.querySelector('table');
+  if (t) { t.querySelectorAll('tbody').forEach(tb => [...tb.rows].slice(3).forEach(r => r.remove())); b.replaceChildren(t); }
+  const h = b.innerHTML.replace(/\s+/g, ' ').replace(/> </g, '>\n<').trim();
+  return h.length > 4000 ? h.slice(0, 4000) + '\n<!-- … cắt bớt -->' : h; };
+const ctrlLabels = card => [...new Set([...card.querySelectorAll('.body summary, .body .seg button, .body .chip, .body button.btn, .body input[type=search]')]
+  .map(el => (el.placeholder || el.textContent).replace(/\s+/g, ' ').trim()).filter(Boolean))].slice(0, 24);
+const SPEC_OF = { T01: '§7', T02: '§7 (phần T02)', T03: '§6.6 và §7 (Gom kỳ)', C15: '§6.6', C16: '§7', C14: '§6.5', K01: '§1b, §6.3', C17: '§8.4b' };
+const RULES = `- Font: Be Vietnam Pro cho chữ giao diện; IBM Plex Mono cho số, trục và nhãn số (font-variant-numeric: tabular-nums). Weight 400/500, tối đa 600.
+- Một màu nhấn (--accent) cho đối tượng trọng tâm; mọi thứ khác dùng màu trung tính (--mid, --past, --c3, --c5). Tăng = --up / --pos, giảm = --down / --neg.
+- Lưới mờ (--grid), nhãn trục --ink-3, đường viền --line. Không glow, không bóng màu, không gradient đổi sắc; vùng tô chỉ được mờ dần trong cùng một màu.
+- Chữ viết hoa đầu câu (sentence case), không emoji, không dấu chấm than. Số kiểu Việt Nam: 1.234,5; luôn ghi đơn vị.
+- Mỗi màn hình một biểu đồ chính. Không animation trang trí. Đọc được ở bề rộng 375px; có theme sáng và tối qua :root[data-theme].`;
+function buildPrompt(cards) {
+  const theme = document.documentElement.dataset.theme, ec = pmode === 'echarts';
+  const gl = ec && cards.some(c => c.dataset.gl);
+  const out = [`Vẽ lại ${cards.length > 1 ? 'các mẫu' : 'mẫu'} dưới đây cho dữ liệu của tôi: <mô tả dữ liệu>`, ''];
+  out.push('## Ràng buộc kỹ thuật');
+  out.push(ec ? [`- Dùng ECharts 6.1.0: <script src="${EC_SRC}"><\/script>`, gl ? `- Biểu đồ 3D cần thêm echarts-gl 2.1.0: <script src="${GL_SRC}"><\/script>, khởi tạo với renderer 'canvas'.` : '',
+      `- echarts.init(el, null, { renderer: 'svg' }). Viết option trong một hàm đọc token bằng css('--tên'), gọi lại chart.setOption(opt(), true) khi đổi theme, chart.resize() khi đổi kích thước.`,
+      `- Option tham chiếu bên dưới đã đổi token sang mã hex của theme ${theme}; khi viết lại, thay mã hex bằng css('--token') tương ứng trong bảng token.`].filter(Boolean).join('\n')
+    : [`- Không dùng thư viện, framework hay CDN nào. Chỉ HTML + CSS + JavaScript thuần, vẽ bằng inline SVG có viewBox, co giãn theo khung bằng ResizeObserver.`,
+      `- Option ECharts bên dưới chỉ là bản mô tả thông số (loại biểu đồ, màu, trục, nhãn, tương tác). Đọc để tái hiện, không import ECharts.`,
+      `- Màu lấy từ CSS variables (var(--token)) để đổi theme chỉ cần đổi data-theme. Tooltip là một div định vị tuyệt đối theo con trỏ; có focus bàn phím cho phần tử tương tác.`,
+      `- Tự viết phần còn thiếu: thang trục "đẹp" (bước 1/2/5 × 10ⁿ), định dạng số vi-VN, đường cong mượt nếu option có smooth.`].join('\n'));
+  out.push('', '## Quy tắc giao diện (DESIGN-SPEC.md §1b)', RULES, '', `## Design tokens`, '```css', tokenCss(), '```', '',
+    '## Helper dùng trong formatter', '```js', `const css = ${css.toString()};`, `const vn = ${vn.toString()};`, '```');
+  cards.forEach(card => {
+    const id = card.dataset.id, h = card.querySelector('h3')?.textContent, d = card.querySelector('.card-hd p')?.textContent, ft = card.querySelector('.card-ft span')?.textContent;
+    out.push('', `## Mẫu ${id} · ${h}`, d, ft ? `Ngữ cảnh: ${ft}` : '', liveUrl ? `Xem mẫu sống: ${liveUrl}#${id}` : '');
+    const opts = cardOpts(card);
+    opts.forEach(([eid, o]) => out.push('', `Option ECharts (${eid}, dữ liệu mẫu đã cắt bớt):`, '```js', `const option = ${lit(o)};`, '```'));
+    if (!opts.length || card.querySelector('table, .anat, .stat')) out.push('', `Cấu trúc HTML${opts.length ? ' phần bảng / số liệu' : ''} (rút gọn):`, '```html', cardHtml(card), '```');
+    const ctl = ctrlLabels(card); if (ctl.length) out.push('', `Điều khiển cần có: ${ctl.join(' · ')}`);
+    const sp = SPEC_OF[id] || (card.dataset.f === 'layout' ? '§11' : /^C(2[3-9]|3\d)$/.test(id) ? '§8.4c' : /^C(39|4\d)$/.test(id) ? '§8.4d' : '');
+    if (sp) out.push(`Đọc thêm DESIGN-SPEC.md ${sp} để biết đủ hành vi.`);
+  });
+  out.push('', `Đặc tả đầy đủ (bảng, gom kỳ, layout): ${specUrl}`);
+  return out.filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n');
+}
+const flash = (btn, txt) => { const old = btn.innerHTML; btn.textContent = txt; setTimeout(() => { btn.innerHTML = old; }, 1500); };
+// Clipboard API can be blocked (iframes, permissions) → show the prompt in a dialog, selected, and try execCommand
+const copyText = (t, btn) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => flash(btn, 'Đã copy ✓'), () => {
+  const d = $('#pdlg'), ta = d.querySelector('textarea'); ta.value = t; d.showModal(); ta.focus(); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* manual copy */ } d.querySelector('p').textContent = ok ? 'Đã copy. Có thể sửa trước khi dán.' : 'Trình duyệt chặn copy tự động: nhấn Ctrl/Cmd + C.'; });
+document.querySelectorAll('.card .pick').forEach(b => { const w = document.createElement('div'); w.className = 'ft-act';
+  const cp = document.createElement('button'); cp.className = 'pick cp'; cp.innerHTML = ic('clipboard-copy') + 'Prompt'; cp.title = 'Copy prompt để vẽ lại mẫu này';
+  cp.onclick = () => copyText(buildPrompt([b.closest('.card')]), cp); b.replaceWith(w); w.append(cp, b); });
+document.querySelectorAll('#pmode button').forEach(b => b.onclick = () => { pmode = b.dataset.m; document.querySelectorAll('#pmode button').forEach(x => x.setAttribute('aria-pressed', x === b)); upd(); });
+
+// selection
+const sel = new Set();
+const upd = () => { const ids = [...sel].sort(); $('#out').textContent = ids.length ? `${ids.join(', ')} · prompt ${pmode === 'echarts' ? 'có ECharts' : 'không dependency'}` : 'Chưa chọn mẫu nào'; };
+document.querySelectorAll('.card .pick:not(.cp)').forEach(b => b.onclick = () => {
+  const card = b.closest('.card'), id = card.dataset.id;
+  sel.has(id) ? sel.delete(id) : sel.add(id); card.classList.toggle('sel', sel.has(id)); b.textContent = sel.has(id) ? 'Đã chọn ✓' : 'Chọn'; upd();
+});
+$('#copy').onclick = () => sel.size && copyText(buildPrompt([...sel].sort().map(id => $(`.card[data-id="${id}"]`))), $('#copy'));
+icons(); // render static lucide icons once
+</script>
+</body>
+</html>
