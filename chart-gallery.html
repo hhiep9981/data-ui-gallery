@@ -1937,7 +1937,7 @@ function chartSpec(id, L, ctx, level, dataLines, opts) {
   const desc = vi ? noIds(txt(card.querySelector('.card-hd p')), vi) : '';
   const ft = txt(card.querySelector('.card-ft span')), use = vi ? (ft.includes('Dùng cho:') ? ft.split('Dùng cho:')[1].trim() : /^Source|^Mẫu gốc/.test(ft) ? '' : ft) : EN[id]?.[1] || '';
   req.push(`**${L.type}:** ${nameOf(id, vi)}${desc ? '. ' + desc : ''}`); if (use) req.push(`**${L.use}:** ${use}`);
-  req.push(...(dataLines || dataBlock(id, L, vi)), ...featureLines(id, vi));
+  req.push(...compositionLines(card, vi), ...(dataLines || dataBlock(id, L, vi)), ...featureLines(id, vi));
   const opt = [];
   const enc = (opts || cardOpts(card)).filter(o => arr((o.baseOption || o).series).length).map(o => encode(o, L, ctx));
   if (enc.length) { if (P.lib !== 'echarts') req.push(`**${L.enc}:**`, ...enc.flatMap(e => e.req).map(x => '- ' + x)); if (P.lib !== 'echarts') opt.push(...enc.flatMap(e => e.opt));
@@ -2090,6 +2090,23 @@ const FEATURES = {
 const featureLines = (id, vi) => { const f = FEATURES[id]; if (!f) return []; const lang = vi ? 'vi' : 'en';
   return [vi ? '**Chức năng bắt buộc:**' : '**Required behaviour:**', ...f[lang].map(x => '- ' + x), ...(f.agg ? AGG_SPEC[lang].map(x => x.startsWith('  ') ? x : '- ' + x) : [])]; };
 
+// card composition (header, big figure, change, legends, controls around the chart): HTML skeleton + the CSS rules it uses
+function compositionLines(card, vi) {
+  if (isTableCard(card) || card.dataset.f === 'layout') return [];
+  const b = card.querySelector('.body')?.cloneNode(true); if (!b) return [];
+  b.querySelectorAll('.chart').forEach(el => { el.replaceChildren(document.createComment(vi ? ' biểu đồ ở đây ' : ' chart goes here ')); ['_echarts_instance_', 'title', 'id', 'style'].forEach(k => el.removeAttribute(k)); });
+  b.querySelectorAll('svg').forEach(el => el.replaceWith(document.createComment(' icon ')));
+  const outside = [...b.childNodes].some(n => n.nodeType === 1 ? !n.classList.contains('chart') && n.textContent.trim() : n.nodeType === 3 && n.textContent.trim());
+  if (!outside) return [];
+  let html = b.innerHTML.replace(/\s+/g, ' ').replace(/> </g, '>\n<').trim(); if (html.length > 2500) html = html.slice(0, 2500) + '\n<!-- … -->';
+  const cls = new Set([...b.querySelectorAll('[class]')].flatMap(el => [...el.classList]).filter(c => !['chart', 'body'].includes(c)));
+  const rules = [];
+  for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch { continue; }
+    for (const r of rs) if (r.selectorText && !r.selectorText.startsWith(':root') && [...cls].some(c => new RegExp(`\\.${c}(?![\\w-])`).test(r.selectorText))) rules.push(r.cssText); }
+  return [vi ? '**Bố cục thẻ** (bắt buộc: giữ cấu trúc, cỡ chữ, vị trí; chữ và số trong mẫu là ví dụ, thay bằng tên chỉ tiêu, kỳ, giá trị mới nhất, thay đổi và mốc so sánh từ dữ liệu của tôi):'
+    : '**Card layout** (required: keep the structure, type sizes and positions; the words and numbers are examples, replace them with my indicator name, period, latest value, change and comparison point):',
+    '```html', html, '```', ...(rules.length ? ['```css', ...rules.slice(0, 40), '```'] : [])];
+}
 // ---------- Studio (DESIGN-SPEC.md §8.4f): one chart, its data (editable), template, required prompt + chosen options ----------
 const FONTS = [['bvp', 'Be Vietnam Pro · IBM Plex Mono', null, ['Be Vietnam Pro', 'IBM Plex Mono', 'Spectral']],
   ['inter', 'Inter · JetBrains Mono', 'Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500', ['Inter', 'JetBrains Mono', 'Inter']],
