@@ -564,14 +564,23 @@ A dialog for one component, from top to bottom:
    - Pasting from Excel works, because tabs are detected.
    - Numbers accept `1234.5` or `1.234,5`.
    - The grid shows 200 rows; the CSV and JSON tabs hold everything.
-3. **Options** (checked = added to the prompt, remembered). The cartesian ones also apply to the preview.
-   - Text and labels: title, one-line takeaway, x / y axis labels, unit, source.
-   - Chart elements: grid lines (horizontal / both / none), data labels (last / all / max-min), legend (top / bottom / hidden), tooltip (axis / item / off).
-   - Numbers and scale: Y from 0, decimals, number format (vi-VN / en-US), reference line (value, label), sort descending, zoom + pan, height.
-   - Output: PNG / SVG button.
-   - Style: current font set, current theme palette (light / dark per role), dark theme.
-   - Quality: accessibility (aria-label + data table), no animation, responsive to 375px.
-   - Plus the chart's own extras (markers, zoom, the ECharts example it comes from).
+3. **Options**, one line each: checkbox, label, and the control on the same line (shown only when checked). A checked option adds exactly one line to the prompt; a text option left empty adds nothing. Each chart gets only the options that fit it, in three groups:
+
+   | Group | Options | Shown when |
+   |---|---|---|
+   | **Applied to the preview** | title, x / y axis labels | the chart has visible axes |
+   | | data labels (last / max-min / all) | line or bar series |
+   | | legend (top / bottom / hidden) | two or more named series |
+   | | grid (none / horizontal / both), reference line (value, label; added to the chart's own marks) | a value axis |
+   | | Y from 0 | the Y axis does not already start at 0 |
+   | | sort descending | one editable bar series |
+   | | zoom + pan | 24 or more points, or a time axis |
+   | **This chart only** | `SPECIAL[id]`, 0–2 items, e.g. C01 comparison marker, C09 100% stacked, C04–C07 "compare with", C25 MA windows, C37 bin width, T01 open level, T03 default window, focus item | defined for that card |
+   | **General** | unit, decimals (1 / 0 / 2), source, current fonts, light + dark colours (and the title, for cards without axes) | always |
+
+   - Values are remembered **per chart**, so a title typed for one never shows on another. Fonts and colours are the two shared choices.
+   - **Dropped** from the old list of 24: takeaway line, tooltip type, number format, height, PNG button, accessibility, no-animation, 375px, a separate dark-theme item (merged into colours), and the duplicated "from this chart" list.
+   - To add a chart-specific option, add one entry to `SPECIAL` in the gallery: `[key, vi, en, control, null, [hint vi, hint en]]`, where control is empty (checkbox), `'text'`, `'number'` or a select list.
 4. **Prompt.** Required: tech, 3 rules, type, use, **the user's data** (markdown table up to 60 rows, otherwise CSV up to 500 rows), encoding read from the preview, metadata rule. Then **Chosen options** only. VI / EN and ECharts / no library switches; Copy markdown.
 
 ### 8.5 Small analytic visuals (A)
